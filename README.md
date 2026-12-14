@@ -19,6 +19,10 @@
   ✅ Tested and verified working with <b>Panopto</b>, <b>Zoom</b>, <b>Microsoft Teams</b> and <b>OBS Studio</b>.
 </p>
 
+<p align="center">
+  <a href="https://origintech.live/products/ghost-in-the-script" target="_blank"><img src="https://origintech.live/badge.svg" alt="Ghost In The Script — featured on Origin Tech" width="200" height="44"></a>
+</p>
+
 > **AI-assisted project.** I built Ghost In The Script with the help of an AI coding assistant (Claude, by Anthropic). Much of the code was written with Claude; I directed the design, reviewed the code, fixed issues by hand and tested every release.
 
 ---
