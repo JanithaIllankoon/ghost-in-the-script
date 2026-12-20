@@ -334,3 +334,28 @@ body { user-select: none; background: transparent; }
 .ip-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .ip-seg button { height: 36px; padding: 0 4px; }
 .ip-seg [aria-pressed="true"], .ip-seg [aria-pressed="true"]:hover { background: var(--blue); color: #fff; }
+
+/* ---------- Hand gestures ---------- */
+#gesture-badge { position: absolute; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; background: var(--paper); color: var(--ink); pointer-events: none; }
+#gesture-badge[hidden] { display: none; }
+#gesture-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted, #888); }
+#gesture-badge.on .dot { background: #1aa36b; }
+#gesture-badge.starting .dot { background: #e0a100; }
+#gesture-badge:is(.busy, .denied, .no-camera, .error) { background: var(--error-bg, #ffeaec); color: var(--error-text, #9f1728); }
+#gesture-badge:is(.busy, .denied, .no-camera, .error) .dot { background: currentColor; }
+#gesture-flash { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(.9); padding: 14px 24px; font-size: 26px; font-weight: 800; background: var(--ink); color: var(--paper); opacity: 0; pointer-events: none; white-space: nowrap; z-index: 30; }
+#gesture-flash.on { animation: gesture-flash .9s ease-out forwards; }
+@keyframes gesture-flash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+  15% { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+  70% { opacity: .95; }
+  100% { opacity: 0; }
+}
+#grab-frame { position: absolute; inset: 0; border: 4px dashed var(--guide, #204fda); pointer-events: none; z-index: 29; }
+#grab-frame[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #gesture-flash.on { animation: none; opacity: .95; transform: translate(-50%, -50%); } }
+/* Camera view: what the gesture model sees, above the gestures badge. */
+#gesture-view { position: absolute; left: 12px; bottom: 48px; width: 240px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 16px rgb(0 0 0 / 25%); pointer-events: none; z-index: 28; }
+#gesture-view[hidden] { display: none; }
+#gesture-view canvas { display: block; width: 100%; height: auto; background: #101a32; }
+#gesture-status { padding: 6px 8px; font-size: 12px; font-weight: 700; min-height: 28px; }

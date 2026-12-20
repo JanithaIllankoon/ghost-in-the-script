@@ -92,6 +92,14 @@ fn open_github(app: AppHandle) -> Result<(), String> {
     app.opener().open_url(REPO_URL, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Opens Settings, Bluetooth & devices, Cameras, where Windows can let several apps share one camera.
+/// The address is fixed here, so the page can't open anything else.
+#[tauri::command]
+fn open_camera_settings(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url("ms-settings:camera", None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn run_action(app: AppHandle, action: String) {
     hotkeys::run_action(&app, &action);
@@ -192,6 +200,16 @@ Click to open. Right-click for more.")
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Hand gestures read the webcam in the prompter. Only the app's own pages run in these
+        // windows, and gestures are off until turned on in Settings, so the camera is allowed
+        // without a browser-style prompt. Everything else keeps the default behaviour.
+        .on_permission_request(|webview, kind| {
+            use tauri::webview::{PermissionKind, PermissionResponse};
+            match (kind, webview.label()) {
+                (PermissionKind::Camera, "prompter" | "main") => PermissionResponse::Allow,
+                _ => PermissionResponse::Default,
+            }
+        })
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_window(app, "main");
         }))
@@ -230,6 +248,7 @@ pub fn run() {
             quit_app,
             run_action,
             open_github,
+            open_camera_settings,
             set_taskbar_hidden,
             wake_prompter,
             remote::remote_set_enabled,

@@ -180,7 +180,7 @@ document.getElementById("app")!.innerHTML = `
       <div class="brand">
         <img src="${logoUrl}" alt="Ghost In The Script logo" />
         <div class="name">Ghost In<br />The Script</div>
-        <span class="version">v1.7.0</span>
+        <span class="version">v2.0.0</span>
       </div>
       <nav class="nav" aria-label="Library">
         <button aria-current="page" id="nav-scripts">${ICONS.scripts}<span>Scripts</span></button>
@@ -614,6 +614,9 @@ const FONTS = [
   "Trebuchet MS", "Georgia", "Cambria", "Times New Roman", "Sitka Text", "Consolas", "Comic Sans MS",
 ];
 let micDevices: string[] = [];
+/** Cameras the prompter found, and how hand gestures are doing there. */
+let gestureCameras: { id: string; label: string }[] = [];
+let gestureState: { state: string; detail: string } = { state: "off", detail: "" };
 let hotkeyProblems: HotkeyProblem[] = [];
 
 const threshold = () => 0.75 - (S().voiceSensitivity / 100) * 0.55;
@@ -731,6 +734,13 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
       { type: "group", title: "Phone Remote", fields: [
         { type: "toggle", key: "remoteEnabled", label: "Allow A Phone To Control The Prompter", hint: "The first time, Windows may ask whether Ghost In The Script can use the network. Allow it on private networks, or the phone can't connect." },
         { type: "custom", render: renderRemote },
+      ] },
+      { type: "group", title: "Hand Gestures", fields: [
+        { type: "toggle", key: "gesturesEnabled", label: "Control The Prompter With Hand Gestures", hint: "Hold a gesture in front of the webcam for half a second:\n✋ Open palm: play or pause\n👍 Thumb up: faster (keeps going while held)\n👎 Thumb down: slower (keeps going while held)\n☝️ Pointing up: back one line\n✌️ Peace sign: forward one line\n\nThe camera is only used while the prompter is showing. It runs on this PC: the video is never recorded, saved or sent anywhere.\n\nUsing the same webcam as Panopto or Zoom? Two apps can't use the same camera at once unless Windows allows it. Open Settings, Bluetooth & devices, Cameras, choose your webcam, open Advanced camera options and turn on the option that lets multiple apps use the camera." },
+        { type: "toggle", key: "gesturePreview", label: "Show What The Camera Sees", hint: "Puts a small camera view on the prompter, with the hand points the model tracks and the gesture it recognises, so you can see what it picks up. Like the rest of the prompter, recordings don't show it while Hide The Prompter From Recordings is on." },
+        { type: "select", key: "gestureCamera", label: "Camera", options: () => [["", "First Camera"], ...gestureCameras.map((c) => [c.id, c.label] as [string, string])] },
+        { type: "toggle", key: "gestureResize", label: "Pinch With Both Hands To Resize", hint: "Pinch thumb and index finger on both hands, then move your hands apart or together. Let go to keep that size." },
+        { type: "toggle", key: "gestureMove", label: "Pinch And Hold With One Hand To Move", hint: "Hold a pinch for half a second, then move your hand. Let go to drop the prompter there." },
       ] },
     ],
   },
@@ -1148,6 +1158,8 @@ interface Notice {
   kind: "error" | "warn" | "info";
   text: string;
   action?: { label: string; run: () => void };
+  /** A second button, beside the first. */
+  action2?: { label: string; run: () => void };
   /** Runs when the message times out, besides hiding it for now (e.g. remember it was read). */
   onClose?: () => void;
 }
@@ -1169,6 +1181,19 @@ function currentNotices(): Notice[] {
       text: `Click-through is on: clicks go to the app under the prompter.${k ? ` ${k} turns it off from any app.` : ""}`,
       action: { label: "Turn Off", run: () => set("clickThrough", false) },
     });
+  }
+  if (s.gesturesEnabled && ["busy", "denied", "no-camera", "error"].includes(gestureState.state)) {
+    const retry = { label: "Try Again", run: () => { emitTo("prompter", "gp:gesture-retry", null).catch(() => {}); } };
+    out.push(gestureState.state === "busy"
+      ? {
+        id: "gestures-busy",
+        kind: "error",
+        // Most webcams work for one app at a time. Newer Windows 11 can share one between apps.
+        text: "Another app, like Panopto, is using the camera. Two apps can't use the same camera at once unless Windows allows it. In Camera Settings, choose your webcam, open Advanced camera options and turn on the option that lets multiple apps use the camera. Then press Try Again.",
+        action: { label: "Open Camera Settings", run: () => { invoke("open_camera_settings").catch((e) => toast(`Couldn't open Settings: ${e}`, true)); } },
+        action2: retry,
+      }
+      : { id: `gestures-${gestureState.state}`, kind: "error", text: gestureState.detail || "Hand gestures couldn't use the camera.", action: retry });
   }
   if (hotkeyProblems.length) {
     const first = hotkeyProblems[0];
@@ -1241,9 +1266,10 @@ function renderNotices() {
     }
     const row = el("div", `notice ${n.kind}`);
     row.append(el("span", "text", n.text));
-    if (n.action) {
-      const b = el("button", "btn small", n.action.label);
-      b.onclick = n.action.run;
+    for (const a of [n.action, n.action2]) {
+      if (!a) continue;
+      const b = el("button", "btn small", a.label);
+      b.onclick = a.run;
       row.appendChild(b);
     }
     // The bar along the bottom shrinks as the time runs out. Hovering pauses it.
@@ -1905,6 +1931,14 @@ function removeImageToken(body: string, id: string) {
 }
 
 // The prompter's picture panel: changes arrive as the sliders move, so they save as they go.
+listen<{ id: string; label: string }[]>("gp:gesture-cameras", (e) => {
+  gestureCameras = e.payload;
+  refreshFields();
+});
+listen<{ state: string; detail: string }>("gp:gesture-state", (e) => {
+  gestureState = e.payload;
+  renderNotices();
+});
 listen<{ scriptId: string; id: string; image: ScriptImage }>("gp:image-patch", (e) => {
   const { scriptId, id, image } = e.payload;
   const s = data.scripts.find((x) => x.id === scriptId);

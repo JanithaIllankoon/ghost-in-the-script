@@ -8,6 +8,7 @@ import { VoiceTracker } from "../shared/align";
 import { renderScript, type RenderedScript } from "../shared/markup";
 import { fillPicture, stylePicture } from "../shared/images";
 import { renderSections, shortcutSections } from "../shared/shortcuts";
+import { initGestures, type GestureState } from "./gestures";
 import {
   DATA_VERSION,
   DEFAULT_SETTINGS,
@@ -62,6 +63,10 @@ document.getElementById("app")!.innerHTML = `
     <div id="progress"><div id="progress-bar"></div></div>
     <div id="timer" class="line-icon">${ICON.clock}<span id="timer-text"></span></div>
     <div id="toast"></div>
+    <div id="gesture-flash" aria-live="polite"></div>
+    <div id="gesture-view" hidden><canvas id="gesture-canvas"></canvas><div id="gesture-status"></div></div>
+    <div id="gesture-badge" hidden><span class="dot"></span><span id="gesture-text">Gestures</span></div>
+    <div id="grab-frame" hidden></div>
     <div id="img-panel" role="dialog" aria-labelledby="ip-title" hidden>
       <div class="ip-head"><h3 id="ip-title">Picture</h3><button id="ip-close" aria-label="Close" title="Close">${ICON.close}</button></div>
       <label class="ip-field"><span class="ip-lbl">Size <b id="ip-size-val"></b></span><input type="range" id="ip-size" min="10" max="100" step="1" /></label>
@@ -178,6 +183,8 @@ const toolbar = $("toolbar");
 
 // ---------- State ----------
 let settings: Settings = { ...DEFAULT_SETTINGS };
+/** Hand gestures (set up near the end of this file; null until then). */
+let gestureCtl: ReturnType<typeof initGestures> | null = null;
 let scriptId: string | null = null;
 let scriptBody = "";
 let scriptImages: Record<string, ScriptImage> = {};
@@ -247,6 +254,7 @@ function pxPerSecond() {
 // ---------- Layout ----------
 function applySettings() {
   const s = settings;
+  syncGestures();
   const r = document.documentElement.style;
   r.setProperty("--font", JSON.stringify(s.fontFamily));
   r.setProperty("--size", `${s.fontSize}px`);
@@ -729,6 +737,7 @@ setInterval(async () => {
     if (visible) maybeShowTip();
     if (!visible) stop();
     syncVoice(); // release the microphone while hidden
+    syncGestures(); // and the camera
   }
   checkStuckHidden();
   sendStatus();
@@ -1204,6 +1213,52 @@ async function init() {
   maybeShowTip();
   requestAnimationFrame(frame);
 }
+
+// ---------- Hand gestures ----------
+const GESTURE_TEXT: Record<GestureState, string> = {
+  off: "",
+  starting: "Starting Camera…",
+  on: "Gestures On",
+  busy: "Camera Busy",
+  denied: "Camera Blocked",
+  "no-camera": "No Camera",
+  error: "Gestures Off",
+};
+let flashTimer: number | undefined;
+gestureCtl = initGestures({
+  action: (a) => runAction(a),
+  flash: (text) => {
+    const f = $("gesture-flash");
+    f.textContent = text;
+    f.classList.remove("on");
+    void f.offsetWidth;
+    f.classList.add("on");
+    clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => f.classList.remove("on"), 900);
+  },
+  state: (s, detail) => {
+    const badge = $("gesture-badge");
+    badge.hidden = s === "off";
+    badge.className = s;
+    $("gesture-text").textContent = GESTURE_TEXT[s];
+    badge.title = detail ?? "";
+    if (detail && s !== "on" && s !== "starting") toast(detail, true, 6000);
+    emitTo("main", "gp:gesture-state", { state: s, detail: detail ?? "" }).catch(() => {});
+  },
+  cameras: (list) => emitTo("main", "gp:gesture-cameras", list).catch(() => {}),
+  grabbing: (kind) => {
+    $("grab-frame").hidden = !kind;
+    $("grab-frame").dataset.kind = kind ?? "";
+  },
+}, { box: $("gesture-view"), canvas: $<HTMLCanvasElement>("gesture-canvas"), label: $("gesture-status") });
+/** Gestures run only while they're turned on and the prompter is showing, so the camera rests otherwise. */
+function syncGestures() {
+  const s = settings;
+  gestureCtl?.apply({ enabled: s.gesturesEnabled && visible, camera: s.gestureCamera, resize: s.gestureResize, move: s.gestureMove, preview: s.gesturePreview });
+}
+listen("gp:gesture-retry", () => gestureCtl?.retry());
+if (import.meta.env.DEV) (window as unknown as { __gestures: unknown }).__gestures = gestureCtl;
+syncGestures();
 
 document.fonts?.ready.then(() => relayout());
 init();

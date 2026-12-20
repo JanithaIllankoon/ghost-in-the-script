@@ -103,9 +103,8 @@ private fun Header(onLog: () -> Unit, onMenu: () -> Unit) {
         Image(painterResource(R.drawable.ghost), null, Modifier.size(44.dp))
         Spacer(Modifier.width(12.dp))
         Text("Ghost Remote", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-        Action("Latency Log", onLog, icon = Icons.Outlined.Timeline, iconOnly = true)
-        Spacer(Modifier.width(8.dp))
-        Action("More Options", onMenu, icon = Icons.Outlined.MoreVert, iconOnly = true)
+        Action("Latency Log", onLog, icon = Icons.Outlined.Timeline, iconOnly = true, plain = true)
+        Action("More Options", onMenu, icon = Icons.Outlined.MoreVert, iconOnly = true, plain = true)
     }
 }
 
@@ -115,13 +114,13 @@ private fun Options(onDismiss: () -> Unit, onStar: () -> Unit, onScan: (() -> Un
         Column(Modifier.background(Color.White).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Ghost Remote", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                Action("Close", onDismiss, icon = Icons.Outlined.Close, iconOnly = true)
+                Action("Close", onDismiss, icon = Icons.Outlined.Close, iconOnly = true, plain = true)
             }
             Text("Made by $AUTHOR", color = Muted)
             Spacer(Modifier.height(16.dp))
             if (onScan != null) Action("Pair Another PC", { onDismiss(); onScan() })
-            if (onForget != null) Action("Forget This PC", { onDismiss(); onForget() })
-            Action("Star On GitHub", onStar, icon = Icons.Outlined.StarOutline)
+            if (onForget != null) Action("Forget This PC", { onDismiss(); onForget() }, danger = true)
+            Action("Star On GitHub", onStar, icon = Icons.Outlined.Star, iconTint = StarGold)
         }
     }
 }
@@ -162,7 +161,7 @@ private fun ConnectScreen(conn: Conn, pairedName: String?, onScan: () -> Unit, o
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (conn is Conn.Problem) Action("Try Again", onRetry, Modifier.weight(1f))
-                Action("Forget PC", onForget, Modifier.weight(1f))
+                Action("Forget PC", onForget, Modifier.weight(1f), danger = true)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -373,7 +372,7 @@ private fun LatencyScreen(vm: RemoteViewModel, onBack: () -> Unit) {
     LazyColumn(Modifier.widthIn(max = 560.dp).fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Action("Back", onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack, iconOnly = true)
+                Action("Back", onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack, iconOnly = true, plain = true)
                 Spacer(Modifier.width(16.dp))
                 Text("Latency Log", style = MaterialTheme.typography.headlineMedium)
             }
@@ -440,17 +439,26 @@ fun Action(
     iconOnly: Boolean = false,
     selected: Boolean? = null,
     enabled: Boolean = true,
+    /** Just the icon, no square behind it: for close, back and menu buttons, like on the desktop. */
+    plain: Boolean = false,
+    /** Red, for actions that undo something. */
+    danger: Boolean = false,
+    /** A colour for the icon alone, such as the gold GitHub star. */
+    iconTint: Color? = null,
 ) {
     val remaining = LocalCooldown.current
     val active = enabled && remaining == 0f
     val fill = when {
+        plain -> Color.Transparent
         !active -> Control
+        danger -> Danger
         primary || selected == true -> Blue
         else -> Control
     }
     val tint = when {
         !active -> Muted
-        primary || selected == true -> Color.White
+        plain -> Ink
+        danger || primary || selected == true -> Color.White
         else -> Ink
     }
     val control = if (selected == null) Modifier.clickable(enabled = active, role = Role.Button, onClick = onClick)
@@ -463,7 +471,7 @@ fun Action(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Icon(icon, if (iconOnly) label else null, Modifier.size(22.dp), tint = tint)
+        if (icon != null) Icon(icon, if (iconOnly) label else null, Modifier.size(if (plain) 26.dp else 22.dp), tint = if (active) iconTint ?: tint else tint)
         if (!iconOnly) {
             if (icon != null) Spacer(Modifier.width(8.dp))
             Text(label, color = tint, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)

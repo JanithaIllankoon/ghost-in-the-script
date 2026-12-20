@@ -120,6 +120,16 @@ export interface Settings {
   hideFromTaskbar: boolean;
   /** Phone Remote: lets the Ghost Remote Android app on the same Wi-Fi control the prompter. */
   remoteEnabled: boolean;
+  /** Hand gestures: the prompter watches the webcam for gestures. The video stays on this PC. */
+  gesturesEnabled: boolean;
+  /** Camera for gestures, by its device id ("" is the first camera). */
+  gestureCamera: string;
+  /** Pinch with both hands and move them apart or together to resize the prompter. */
+  gestureResize: boolean;
+  /** Pinch and hold with one hand, then move it, to move the prompter. */
+  gestureMove: boolean;
+  /** Shows a small camera view with the tracked hand points on the prompter. */
+  gesturePreview: boolean;
 
   // One-time tips (not shown in settings)
   /** How many of the prompter's first-run tips have been seen (moving it, Click Through, reading guide). */
@@ -183,6 +193,11 @@ export const DEFAULT_SETTINGS: Settings = {
   allowScreenshots: false,
   hideFromTaskbar: true,
   remoteEnabled: false,
+  gesturesEnabled: false,
+  gestureCamera: "",
+  gestureResize: true,
+  gestureMove: true,
+  gesturePreview: false,
 
   prompterTipsSeen: 0,
   seenTrayTip: false,

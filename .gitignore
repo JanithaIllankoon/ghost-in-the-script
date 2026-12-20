@@ -8,6 +8,9 @@ src-tauri/gen/
 # Speech engine and model: downloaded by `npm run setup:speech` (about 120 MB)
 src-tauri/resources/vosk/
 
+# Hand-gesture runtime and model: copied and downloaded by `npm run setup:gestures` (about 22 MB)
+public/mediapipe/
+
 # Local tooling
 .claude/
 *.log

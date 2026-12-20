@@ -204,7 +204,8 @@ input[type="color"]::-webkit-color-swatch { border: none; }
 /* A message's button gets its own full-width line under the text. */
 .notice { flex-wrap: wrap; padding-bottom: 15px; }
 .notice .text { flex: 1 1 100%; }
-.notice button { flex: 1 1 100%; margin-left: 0; }
+/* One button fills the line; two share it equally. */
+.notice button { flex: 1 1 0; margin-left: 0; }
 .notice.error button { background: var(--error); color: #fff; }
 .notice.error button:hover { background: #941c27; }
 .notice-timer { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: currentColor; transform-origin: left; animation: expire linear forwards; }
@@ -320,8 +321,9 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
   overflow: auto;
 }
 .splash-art { display: grid; place-items: center; background: #101a32; position: relative; }
-.splash-logo { position: absolute; top: 32px; left: 32px; width: 72px; }
 .splash-art svg { width: 80%; max-width: 600px; max-height: 62vh; }
+/* The animation just plays: hovering, clicking or dragging it does nothing. */
+.splash-gif { width: 80%; max-width: 600px; max-height: 62vh; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .splash-copy { place-self: center; padding: 40px; width: min(100%, 500px); }
 .splash-copy h1 { font-size: clamp(54px, 6.2vw, 82px); letter-spacing: -.065em; line-height: .96; }
 .splash-made { margin: 16px 0 40px; }
@@ -359,8 +361,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
   .script-list { max-height: 200px; }
   .editor-wrap { flex-basis: 54vh; }
   .splash { grid-template-columns: 1fr; grid-template-rows: 28vh 1fr; }
-  .splash-art svg { max-height: 22vh; }
-  .splash-logo { width: 48px; top: 16px; left: 16px; }
+  .splash-art :is(svg, .splash-gif) { max-height: 22vh; }
   .splash-copy { padding: 24px; }
   .splash-actions, .tabs, .actions { grid-auto-flow: row; }
   .tabs { grid-template-columns: repeat(3, 1fr); margin: 0 16px; }
@@ -472,3 +473,5 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
 .brand .version { margin-left: auto; align-self: center; flex: none; white-space: nowrap; letter-spacing: 0; }
 .side-foot { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 12px; border-top: 1px solid #34425e; }
 .side-foot .credit { flex: 1; min-width: 0; border-top: 0; padding: 0; }
+.notice.error button + button { background: var(--paper); color: var(--error-text); }
+.notice.error button + button:hover { background: var(--hover); }

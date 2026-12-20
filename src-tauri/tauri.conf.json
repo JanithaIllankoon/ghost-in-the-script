@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Ghost In The Script",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "identifier": "app.ghostprompter.desktop",
   "build": {
-    "beforeDevCommand": "npm run setup:speech && npm run dev",
+    "beforeDevCommand": "npm run setup:speech && npm run setup:gestures && npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run setup:speech && npm run build",
+    "beforeBuildCommand": "npm run setup:speech && npm run setup:gestures && npm run build",
     "frontendDist": "../dist"
   },
   "app": {

@@ -171,7 +171,7 @@ npm run app:dev     # run the app with live reload
 npm run app:build   # build the installer into src-tauri/target/release/bundle/nsis
 ```
 
-The first run downloads the Vosk speech engine and English model (about 55 MB) from their official sources and checks their SHA-256 hashes. They are kept out of git because of their size. You can also fetch them yourself with `npm run setup:speech`.
+The first run downloads the Vosk speech engine and English model (about 55 MB) from their official sources and checks their SHA-256 hashes. They are kept out of git because of their size. You can also fetch them yourself with `npm run setup:speech`. The same goes for the hand-gesture model (about 8 MB, from Google's MediaPipe models) and runtime: `npm run setup:gestures`.
 
 To check the interface in a normal browser without the Rust side, run `npm run dev` and open `http://localhost:1420/dev/controls.html` or `/dev/prompter.html`. These dev-only pages fake the backend. Add `?skip=1` to skip the start screen, or `?fail=save`, `?fail=load`, `?capture=fail` or `?empty=1` to see the error and empty states.
 

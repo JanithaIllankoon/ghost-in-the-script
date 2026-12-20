@@ -13,11 +13,16 @@ import androidx.compose.ui.unit.sp
 
 val Ink = Color(0xFF101A32)
 val Blue = Color(0xFF204FDA)
-val Wash = Color(0xFFE7EEFF)
-val Control = Color(0xFFEEF1F6)
+val Wash = Color(0xFFDBE5FF)
+// Same as the desktop app: a shade darker than before, so buttons stand out on white.
+val Control = Color(0xFFE1E6EF)
 val Muted = Color(0xFF526078)
 val Good = Color(0xFF116746)
 val Waiting = Color(0xFF904A09)
+/** Actions that undo something, like forgetting the paired PC. */
+val Danger = Color(0xFFB32632)
+/** The GitHub star, dark yellow like on the desktop. */
+val StarGold = Color(0xFFC8960C)
 
 private val Light = lightColorScheme(
     primary = Blue,

@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +57,7 @@ fun Splash(conn: Conn, onStar: () -> Unit, onContinue: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Action("Continue", onContinue, primary = true)
             Spacer(Modifier.height(8.dp))
-            Action("Star On GitHub", onStar, icon = Icons.Outlined.StarOutline)
+            Action("Star On GitHub", onStar, icon = Icons.Outlined.Star, iconTint = StarGold)
         }
     }
 }
