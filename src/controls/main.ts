@@ -3,6 +3,7 @@ import { emitTo, listen } from "@tauri-apps/api/event";
 import { PhysicalPosition, Window, primaryMonitor } from "@tauri-apps/api/window";
 
 import logoUrl from "../assets/logo-256.png";
+import JSZip from "jszip";
 import { importFile } from "../shared/importers";
 import { renderSections, shortcutSections } from "../shared/shortcuts";
 import { creditHtml, initSplash, splashHtml } from "./splash";
@@ -140,6 +141,7 @@ const ICONS = {
   about: icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
   upload: icon('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 15v4.5h15V15"/>'),
+  archive: icon('<path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/>'),
   search: icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
   moon: icon('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
   sun: icon('<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'),
@@ -188,6 +190,7 @@ document.getElementById("app")!.innerHTML = `
       <div class="scripts-actions">
         <button id="btn-new" title="New Script">${ICONS.plus}New</button>
         <button id="btn-import" title="Import File">${ICONS.upload}Import</button>
+        <button id="btn-backup" title="Back Up All Scripts (a .zip of .txt files)" aria-label="Back Up All Scripts">${ICONS.archive}</button>
       </div>
       <div class="search-wrap">
         ${ICONS.search}
@@ -883,6 +886,8 @@ function comboFromEvent(e: KeyboardEvent): string | null {
 function restoreDefaultHotkeys() {
   data.settings = { ...S(), hotkeys: { ...DEFAULT_HOTKEYS } };
   save();
+  // The prompter shows hotkeys in its help and tooltips, so it needs the new ones too.
+  pushSettings();
   applyHotkeys();
   toast("Default hotkeys restored");
 }
@@ -943,6 +948,7 @@ function renderHotkeys(): HTMLElement {
 function setHotkey(action: Action, combo: string) {
   data.settings = { ...S(), hotkeys: { ...S().hotkeys, [action]: combo } };
   save();
+  pushSettings();
   applyHotkeys();
 }
 
@@ -1123,7 +1129,7 @@ $("btn-sensitivity").onclick = () => openSettings("voice");
 // ---------- Status strip: anything unusual, each with a one-click fix ----------
 interface Notice {
   id: string;
-  kind: "warn" | "info";
+  kind: "error" | "warn" | "info";
   text: string;
   action?: { label: string; run: () => void };
   /** Runs when the message times out, besides hiding it for now (e.g. remember it was read). */
@@ -1153,11 +1159,11 @@ function currentNotices(): Notice[] {
     const name = ACTION_LABELS[first.action as Action] ?? "a hotkey";
     out.push({
       id: "hotkeys",
-      kind: "warn",
+      kind: "error",
       text: hotkeyProblems.length === 1
-        ? `${first.keys} (${name}) is taken by another app, so it won't work.`
-        : `${hotkeyProblems.length} hotkeys are taken by other apps, so they won't work.`,
-      action: { label: "Change", run: () => openSettings("hotkeys") },
+        ? `${first.keys.replace(/\+/g, " + ")} (${name}) is already used by another app, so it won't work.`
+        : `${hotkeyProblems.length} hotkeys are already used by other apps, so they won't work.`,
+      action: { label: hotkeyProblems.length === 1 ? "Change Hotkey" : "Change Hotkeys", run: () => openSettings("hotkeys") },
     });
   }
   // Only once the prompter has been opened: at launch it's hidden on purpose.
@@ -1233,7 +1239,7 @@ function renderNotices() {
     row.appendChild(bar);
     host.appendChild(row);
     noticeRows.set(n.id, row);
-    if (fresh !== "warn") fresh = n.kind;
+    if (fresh !== "warn" && fresh !== "error") fresh = n.kind;
   }
   if (fresh) noticeSound(fresh);
 }
@@ -1262,7 +1268,7 @@ function noticeSound(kind: Notice["kind"]) {
     noticeAudio ??= new AudioContext();
     const ctx = noticeAudio;
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const notes = kind === "warn" ? [660, 880] : [784, 1175];
+    const notes = kind === "info" ? [784, 1175] : [660, 880];
     notes.forEach((freq, i) => {
       const t = ctx.currentTime + i * 0.11;
       const osc = ctx.createOscillator();
@@ -1745,6 +1751,46 @@ $("btn-clear-search").onclick = () => {
   $<HTMLInputElement>("search").value = "";
   renderList();
   $("search").focus();
+};
+
+// ---------- Backup: every script as a .txt file, zipped into one download ----------
+async function backupScripts() {
+  if (!data.scripts.length) {
+    toast("No scripts to back up yet.");
+    return;
+  }
+  const zip = new JSZip();
+  const names = new Set<string>();
+  const pictures = new Set<string>();
+  for (const s of [...data.scripts].sort((a, b) => b.updatedAt - a.updatedAt)) {
+    const base = (s.title.trim() || "Untitled Script").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80);
+    let name = base;
+    for (let n = 2; names.has(name.toLowerCase()); n++) name = `${base} (${n})`;
+    names.add(name.toLowerCase());
+    zip.file(`${name}.txt`, s.body, { date: new Date(s.updatedAt) });
+    for (const img of Object.values(s.images ?? {})) pictures.add(img.file);
+  }
+  // Pictures the scripts use go in a folder of their own, so nothing is lost.
+  for (const file of pictures) {
+    try {
+      zip.file(`pictures/${file}`, await invoke<ArrayBuffer>("image_read", { file }));
+    } catch {
+      // A missing picture file doesn't stop the backup.
+    }
+  }
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Ghost In The Script Backup ${stamp}.zip`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const n = data.scripts.length;
+  toast(`Backed up ${n} ${n === 1 ? "script" : "scripts"} to your Downloads folder`);
+}
+$("btn-backup").onclick = () => {
+  backupScripts().catch((e) => toast(`Couldn't make the backup: ${e}`, true));
 };
 
 async function importFiles(files: File[]) {

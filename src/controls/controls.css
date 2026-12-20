@@ -63,7 +63,7 @@ body { background: var(--paper); color: var(--ink); user-select: none; overflow-
 .nav button:focus-visible { outline: none; }
 .nav button[aria-current="page"], .nav button[aria-current="page"]:hover { background: white; color: #101a32; transform: none; }
 .script-item[aria-current="true"]:active { transform: none; }
-.scripts-actions { margin: 16px 0 8px; }
+.scripts-actions { margin: 16px 0 8px; grid-template-columns: 1fr 1fr 44px; grid-auto-flow: row; }
 .scripts-actions button { padding: 0; gap: 4px; }
 .search-wrap { position: relative; }
 .search-wrap svg { position: absolute; top: 12px; left: 12px; color: #bbc6dd; }
@@ -199,7 +199,14 @@ input[type="color"]::-webkit-color-swatch { border: none; }
 .notices { display: grid; gap: 8px; margin-top: 16px; }
 .notice, .banner { display: flex; align-items: center; gap: 8px; background: var(--wash); color: var(--accent); position: relative; font-size: 14px; padding: 12px; }
 .notice.warn { background: var(--warning-bg); color: var(--warning-text); }
+.notice.error { background: var(--error-bg); color: var(--error-text); }
 .notice button, .banner button { background: var(--paper); color: var(--ink); margin-left: auto; }
+/* A message's button gets its own full-width line under the text. */
+.notice { flex-wrap: wrap; padding-bottom: 15px; }
+.notice .text { flex: 1 1 100%; }
+.notice button { flex: 1 1 100%; margin-left: 0; }
+.notice.error button { background: var(--error); color: #fff; }
+.notice.error button:hover { background: #941c27; }
 .notice-timer { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: currentColor; transform-origin: left; animation: expire linear forwards; }
 .notice:hover .notice-timer, .notice:focus-within .notice-timer { animation-play-state: paused; }
 @keyframes expire { to { transform: scaleX(0); } }
@@ -245,7 +252,8 @@ input[type="color"]::-webkit-color-swatch { border: none; }
 #btn-del { color: var(--error); }
 [data-theme="dark"] #btn-del { color: var(--error-text); }
 #btn-del:hover { background: var(--error); color: #fff; }
-.actions { margin-top: 24px; grid-auto-flow: row; }
+/* Dialog buttons: one row, all the same width, filling the card. */
+.actions { margin-top: 24px; }
 .drawer-head, .drawer-foot, .tab-panel { padding: 20px 28px; }
 .drawer-head { padding-bottom: 16px; }
 .tabs { margin: 0 28px; gap: 4px; }
@@ -354,7 +362,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
   .splash-art svg { max-height: 22vh; }
   .splash-logo { width: 48px; top: 16px; left: 16px; }
   .splash-copy { padding: 24px; }
-  .splash-actions, .tabs { grid-auto-flow: row; }
+  .splash-actions, .tabs, .actions { grid-auto-flow: row; }
   .tabs { grid-template-columns: repeat(3, 1fr); margin: 0 16px; }
   .drawer-head, .drawer-foot, .tab-panel { padding: 16px; }
   .tab-panel { padding-bottom: 0; }

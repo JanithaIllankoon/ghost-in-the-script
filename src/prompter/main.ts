@@ -846,6 +846,8 @@ listen<Settings>("gp:settings", (e) => {
     }
   }
   applySettings();
+  // Hotkeys may have changed while the list was open.
+  if (!$("help").hidden) renderHelp();
 });
 listen<ScriptPayload>("gp:script", (e) => {
   const { id, body, images = {} } = e.payload;
@@ -949,10 +951,13 @@ $("help").addEventListener("mousedown", (ev) => {
 });
 $("tip-ok").onclick = () => dismissTip();
 
-function openHelp() {
+function renderHelp() {
   const body = $("help-body");
   body.textContent = "";
   body.appendChild(renderSections(shortcutSections(settings, [], { editor: false })));
+}
+function openHelp() {
+  renderHelp();
   $("help").hidden = false;
   $("help-close").focus();
 }
