@@ -9,6 +9,17 @@
   Made by Janitha Illankoon.
 </p>
 
+> [!CAUTION]
+> **Responsible use and academic integrity**
+>
+> Ghost In The Script is designed for legitimate presentation, accessibility, rehearsal, and productivity purposes.
+>
+> Users are responsible for ensuring their use of this software complies with applicable academic, institutional, professional, and examination policies.
+>
+> The developer does not endorse academic dishonesty and, to the extent permitted by law, assumes no responsibility for disciplinary actions resulting from misuse of the software.
+>
+> Mascot animations are fictional and humorous representations of various scenarios, including potential misuse. They do not constitute encouragement or endorsement of academic dishonesty.
+
 <p align="center">
   <a href="https://github.com/JanithaIllankoon/ghost-in-the-script/releases/latest"><b>Download for Windows</b></a>
   &nbsp;·&nbsp;
