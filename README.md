@@ -44,6 +44,8 @@ Place your script just below your webcam so you can read while looking at the ca
 
 ## What's new in 2.0.0
 
+I used [Stoa](https://github.com/JanithaIllankoon/Stoa), my open-source design guide for AI coding agents, to redesign the interface. In the editor above, thin dividers separate the script library, writing area and playback controls. You can [read the guide](https://github.com/JanithaIllankoon/Stoa/blob/main/DESIGN.md) or [see before-and-after examples on my blog](https://janithaillankoon.dev/blog/stoa/).
+
 - **[Hand gestures](#hand-gestures)** let you pause, change speed, step through lines and reposition the prompter using your webcam.
 - **[Assistant](#assistant-experimental)** can draft and format scripts or adjust the prompter using a local Ollama model. This feature is experimental.
 - **[Pictures and GIFs](#script-formatting)** scroll with your script. You can adjust their size, position and transparency directly in the prompter.
