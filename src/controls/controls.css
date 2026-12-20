@@ -375,3 +375,77 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
 @media (max-width: 364px) {
   .version, .nav-btn svg { display: none; }
 }
+
+/* ---------- Assistant: a panel over the Present column, so the editor stays in view ---------- */
+.assistant {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 15;
+  width: min(440px, 100%);
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  border-left: 1px solid var(--line);
+}
+.assistant[hidden] { display: none; }
+.as-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 12px; }
+.as-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
+.as-head h2 svg { width: 22px; height: 22px; color: var(--blue); }
+.as-head .pill { --pill-width: auto; padding: 0 12px; margin-left: auto; }
+.as-model { display: flex; align-items: center; gap: 12px; padding: 0 20px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.as-model select { flex: 1; min-width: 0; }
+.as-model select:focus, .as-model select:focus-visible { outline: none; }
+.as-log { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.as-intro { display: grid; gap: 8px; }
+.as-lead { font-weight: 700; margin: 0; }
+.as-intro .hint { margin: 0; }
+.as-ideas { display: grid; gap: 8px; margin-top: 8px; }
+.as-idea { text-align: left; justify-content: flex-start; height: auto; min-height: 44px; padding: 10px 12px; background: var(--card); color: var(--ink); font-weight: 500; white-space: normal; }
+.as-idea:hover { background: var(--hover); }
+.as-msg { align-self: flex-end; max-width: 85%; background: var(--blue); color: #fff; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.as-card { background: var(--card); padding: 12px; display: grid; gap: 8px; }
+.as-card p { margin: 0; }
+.as-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.as-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-card code { display: block; background: var(--control); padding: 8px 10px; font-size: 13px; user-select: all; }
+.as-offline { border-left: 4px solid var(--error); }
+.as-offline b { color: var(--error-text); }
+.as-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.as-step { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; }
+.as-icon { flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; }
+.as-icon svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.as-step.run .as-icon::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--blue); border-right-color: transparent; border-radius: 50%; animation: as-spin .8s linear infinite; }
+.as-step.done .as-icon { color: var(--ok); }
+.as-step.fail .as-icon { color: var(--error); }
+.as-step.fail .as-text { color: var(--error-text); }
+.as-detail { display: block; font-size: 13px; color: var(--muted); }
+.as-reply { font-weight: 600; padding-top: 4px; border-top: 1px solid var(--line); }
+.as-undo { justify-self: start; gap: 6px; }
+.as-undo svg { width: 16px; height: 16px; }
+.as-undone { font-size: 13px; color: var(--muted); }
+.as-compose { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px 20px 20px; border-top: 1px solid var(--line); }
+.as-compose input { min-width: 0; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.as-compose input:focus, .as-compose input:focus-visible { outline: none; }
+.as-compose .btn { min-width: 84px; white-space: nowrap; }
+@keyframes as-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .as-step.run .as-icon::before { animation: none; } }
+
+/* Assistant setup: numbered steps, ticked once done */
+.as-setup { border-left: 4px solid var(--blue); gap: 12px; }
+.as-setup-title { font-size: 16px; }
+.as-setup .hint { margin: 0; }
+.as-setup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: as-step; }
+.as-setup-steps li { display: flex; gap: 12px; counter-increment: as-step; }
+.as-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; }
+.as-num:empty::before { content: counter(as-step); }
+.as-num svg { width: 16px; height: 16px; stroke-width: 3; }
+.as-setup-steps li.done .as-num { background: var(--ok); }
+.as-setup-steps li.done .as-step-body b { color: var(--muted); text-decoration: line-through; }
+.as-step-body { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.as-step-body p { margin: 0; font-size: 14px; color: var(--muted); }
+.as-step-body .btn { justify-self: start; }
+.as-cmd { display: flex; gap: 6px; align-items: stretch; }
+.as-cmd code { flex: 1; min-width: 0; display: flex; align-items: center; margin: 0; }
+.as-setup > .btn { justify-self: start; }
+.as-setup-note { font-size: 13px; color: var(--muted); }
+.as-setup-error { color: var(--error-text); font-size: 13px; }
+/* Setup not finished: only the steps, no suggestions, model picker or chat box. */
+.assistant.setup :is(.as-model, .as-compose) { display: none; }
+.assistant.setup .as-log > :not(.as-setup) { display: none; }

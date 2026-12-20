@@ -97,6 +97,28 @@ const handler = async (cmd: string, args: any): Promise<unknown> => {
       case "image_read":
         if (!pictures.has(args.file)) throw "This picture's file is missing.";
         return pictures.get(args.file);
+      // The assistant talks to the real Ollama on this PC. ?ollama=missing pretends it isn't installed,
+      // ?ollama=off that it isn't running, ?ollama=empty that no model is downloaded.
+      case "assistant_ollama_installed":
+        return flags.get("ollama") !== "missing";
+      case "assistant_start_ollama":
+      case "assistant_open_download":
+        return null;
+      case "assistant_models": {
+        if (flags.get("ollama") === "off" || flags.get("ollama") === "missing") throw "offline";
+        if (flags.get("ollama") === "empty") return [];
+        const r = await fetch("http://127.0.0.1:11434/api/tags").catch(() => null);
+        if (!r) throw "offline";
+        return ((await r.json()).models ?? []).map((m: { name: string }) => m.name);
+      }
+      case "assistant_chat": {
+        if (flags.get("ollama") === "off") throw "offline";
+        const r = await fetch("http://127.0.0.1:11434/api/chat", { method: "POST", body: JSON.stringify(args.body) }).catch(() => null);
+        if (!r) throw "offline";
+        const j = await r.json();
+        if (!r.ok) throw j.error ?? "Ollama couldn't answer.";
+        return j;
+      }
       default:
         return null;
     }

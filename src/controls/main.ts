@@ -8,6 +8,7 @@ import { importFile } from "../shared/importers";
 import { renderSections, shortcutSections } from "../shared/shortcuts";
 import { creditHtml, initSplash, splashHtml } from "./splash";
 import { initTheme } from "./theme";
+import { initAssistant } from "./assistant";
 import { countWords, imageToken, renderScript } from "../shared/markup";
 import { PICTURE_ACCEPT, fillPicture, isPicture, savePicture } from "../shared/images";
 import { WELCOME_SCRIPT, WELCOME_TITLE } from "../shared/sample";
@@ -142,6 +143,8 @@ const ICONS = {
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
   upload: icon('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 15v4.5h15V15"/>'),
   archive: icon('<path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/>'),
+  spark: icon('<path d="M11 3.5 13 9l5.5 2L13 13l-2 5.5L9 13l-5.5-2L9 9z"/><path d="M18.5 3v4M16.5 5h4"/>'),
+  undo: icon('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   search: icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
   moon: icon('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
   sun: icon('<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'),
@@ -180,6 +183,7 @@ document.getElementById("app")!.innerHTML = `
       </div>
       <nav class="nav" aria-label="Library">
         <button aria-current="page" id="nav-scripts">${ICONS.scripts}<span>Scripts</span></button>
+        <button id="nav-assistant" title="Ask for changes in plain words">${ICONS.spark}<span>Assistant</span></button>
       </nav>
       <nav class="nav tools" aria-label="Preferences">
         <button id="btn-settings">${ICONS.settings}Settings</button>
@@ -323,6 +327,20 @@ document.getElementById("app")!.innerHTML = `
       </div>
     </aside>
   </div>
+
+  <section class="assistant" id="assistant" aria-labelledby="as-title" hidden>
+    <header class="as-head">
+      <h2 id="as-title">${ICONS.spark}Assistant</h2>
+      <span class="pill" id="as-state">Checking</span>
+      <button class="icon-btn close-x" id="as-close" aria-label="Close" title="Close">${ICONS.close}</button>
+    </header>
+    <label class="as-model"><span>Model</span><select id="as-model"></select></label>
+    <div class="as-log" id="as-log" aria-live="polite"></div>
+    <div class="as-compose">
+      <input id="as-input" type="text" placeholder="Ask a question or request an edit" aria-label="Your request" autocomplete="off">
+      <button class="btn go" id="as-send" type="button">Send</button>
+    </div>
+  </section>
 
   <dialog id="info-dialog" aria-labelledby="info-title">
     <header><h2 id="info-title"></h2><button class="icon-btn" id="info-close" aria-label="Close">${ICONS.close}</button></header>
@@ -1724,16 +1742,23 @@ $("btn-dup").onclick = () => {
   addScript(`${s.title || "Untitled Script"} (copy)`, s.body, s.images);
   toast("Copy created");
 };
-$("btn-del").onclick = async () => {
-  const s = active();
-  if (!s) return;
+async function deleteScript(s: Script): Promise<boolean> {
   const name = s.title.trim() || "Untitled Script";
   const ok = await confirmDialog(`Delete "${name}"?`, "The script is removed from this PC. This can't be undone.", "Delete Script");
-  if (!ok) return;
+  if (!ok) return false;
   data.scripts = data.scripts.filter((x) => x.id !== s.id);
   if (data.scripts.length === 0) addScript("", "");
-  else selectScript([...data.scripts].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+  else if (data.activeScriptId === s.id) selectScript([...data.scripts].sort((a, b) => b.updatedAt - a.updatedAt)[0].id);
+  else {
+    save();
+    renderList();
+  }
   toast(`Deleted "${name}"`);
+  return true;
+}
+$("btn-del").onclick = () => {
+  const s = active();
+  if (s) deleteScript(s);
 };
 $("btn-export").onclick = () => {
   const s = active();
@@ -1983,6 +2008,80 @@ async function loadDevices(announce = false) {
   refreshFields();
   if (announce) toast(micDevices.length ? `${micDevices.length} microphone${micDevices.length > 1 ? "s" : ""} found` : "No microphones found", !micDevices.length);
 }
+
+// ---------- Assistant ----------
+/** Changes the open script as if it were typed, so the editor, list and prompter all follow. */
+function editActive(change: (s: Script) => void) {
+  const s = active();
+  if (!s) return;
+  change(s);
+  s.updatedAt = Date.now();
+  setSaveStatus("saving");
+  save();
+  loadEditor();
+  renderList();
+  pushScript(true);
+}
+const assistant = initAssistant({
+  settings: S,
+  set,
+  scripts: () => data.scripts,
+  active,
+  countWords,
+  editBody: (body) => editActive((s) => (s.body = body)),
+  setTitle: (title) => editActive((s) => (s.title = title)),
+  newScript: (title, body) => {
+    $<HTMLInputElement>("search").value = "";
+    addScript(title, body);
+    if (previewing) setPreview(false);
+  },
+  selectScript,
+  deleteScript: async (id) => {
+    const s = data.scripts.find((x) => x.id === id);
+    return s ? deleteScript(s) : false;
+  },
+  playback: (command) => {
+    const running = status?.playing || (status?.counting ?? 0) > 0;
+    // Starting goes through the Start button, so the recording-protection check still runs.
+    if (command === "play") { if (!running) $("start").click(); }
+    else if (command === "pause") { if (running) cmd({ type: "pause" }); }
+    else cmd({ type: command });
+  },
+  updatePicture: (id, patch) => editActive((s) => {
+    if (s.images?.[id]) s.images = { ...s.images, [id]: { ...s.images[id], ...patch } };
+  }),
+  confirm: (title, body, okLabel) => confirmDialog(title, body, okLabel),
+  snapshot: () => structuredClone({ settings: S(), scripts: data.scripts, activeScriptId: data.activeScriptId }),
+  restore: (snap) => {
+    data.settings = structuredClone(snap.settings);
+    data.scripts = structuredClone(snap.scripts);
+    data.activeScriptId = snap.activeScriptId;
+    save();
+    pushSettings();
+    loadEditor();
+    renderList();
+    pushScript(true);
+    refreshFields();
+    toast("Undone");
+  },
+  fonts: FONTS,
+  icons: { close: ICONS.close, check: ICONS.check, cross: ICONS.close, undo: ICONS.undo, spark: ICONS.spark },
+});
+$("nav-assistant").onclick = () => {
+  if (assistant.isOpen()) {
+    assistant.close();
+    return;
+  }
+  setNav("nav-assistant");
+  assistant.open(() => setNav("nav-scripts"));
+};
+$("assistant").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !dialogResolve) {
+    e.stopPropagation();
+    assistant.close();
+    $("nav-assistant").focus();
+  }
+});
 
 // ---------- Start ----------
 const splash = initSplash({

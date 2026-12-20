@@ -126,6 +126,9 @@ export interface Settings {
   prompterTipsSeen: number;
   seenTrayTip: boolean;
 
+  /** The Ollama model the assistant uses ("" picks one). */
+  assistantModel: string;
+
   hotkeys: Record<Action, string>;
 }
 
@@ -183,6 +186,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
   prompterTipsSeen: 0,
   seenTrayTip: false,
+
+  assistantModel: "",
 
   hotkeys: { ...DEFAULT_HOTKEYS },
 };

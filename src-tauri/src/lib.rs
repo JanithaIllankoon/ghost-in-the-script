@@ -1,3 +1,4 @@
+mod assistant;
 mod capture;
 mod hotkeys;
 mod images;
@@ -211,6 +212,11 @@ pub fn run() {
             store::load_data,
             store::save_data,
             images::image_save,
+            assistant::assistant_models,
+            assistant::assistant_chat,
+            assistant::assistant_ollama_installed,
+            assistant::assistant_start_ollama,
+            assistant::assistant_open_download,
             images::image_read,
             capture::set_capture_hidden,
             capture::capture_state,
