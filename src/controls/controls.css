@@ -89,7 +89,7 @@ input.search::placeholder { color: #bbc6dd; }
 .theme-toggle { width: auto; padding: 0; background: none; border-radius: 999px; }
 .theme-toggle:hover { background: none; }
 #theme-label { display: none; }
-.theme-track { display: block; width: 52px; height: 28px; padding: 4px; border-radius: 999px; background: #46546b; transition: background-color .14s; }
+.theme-track { display: block; width: 28px; height: 52px; padding: 4px; border-radius: 999px; background: #46546b; transition: background-color .14s; }
 .theme-knob { display: flex; width: 20px; height: 20px; transition: transform .14s; }
 .theme-knob > span { display: flex; }
 .theme-knob svg { width: 20px; height: 20px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -100,7 +100,7 @@ input.search::placeholder { color: #bbc6dd; }
 .theme-knob .moon svg { fill: currentColor; }
 .theme-toggle:hover .theme-track { background: #5a6a85; }
 .theme-toggle[aria-checked="true"] .theme-track { background: var(--blue); }
-.theme-toggle[aria-checked="true"] .theme-knob { transform: translateX(24px); }
+.theme-toggle[aria-checked="true"] .theme-knob { transform: translateY(24px); }
 .theme-toggle[aria-checked="true"] .theme-knob .sun { display: none; }
 .theme-toggle[aria-checked="true"] .theme-knob .moon { display: flex; }
 
@@ -383,7 +383,9 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
   display: flex; flex-direction: column;
   background: var(--paper); color: var(--ink);
   border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px rgb(6 14 34 / 18%);
 }
+[data-theme="dark"] .assistant { box-shadow: -12px 0 32px rgb(0 0 0 / 55%); }
 .assistant[hidden] { display: none; }
 .as-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 12px; }
 .as-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
@@ -449,3 +451,22 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
 /* Setup not finished: only the steps, no suggestions, model picker or chat box. */
 .assistant.setup :is(.as-model, .as-compose) { display: none; }
 .assistant.setup .as-log > :not(.as-setup) { display: none; }
+
+/* "Experimental" ribbon wrapped diagonally across the Assistant button's corner */
+#nav-assistant { position: relative; overflow: hidden; }
+#nav-assistant .ribbon {
+  /* Crosses the corner at 28°, so the whole word fits on the visible part of the band. */
+  position: absolute; top: 14px; right: -32px; width: 140px;
+  transform: rotate(28deg);
+  background: #c8960c; color: #101a32;
+  font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: center;
+  line-height: 15px; pointer-events: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+.as-tag { background: #c8960c; color: #101a32; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; }
+
+/* Sidebar foot: the upright theme switch beside "Made By", at the very bottom. Version sits by the name. */
+.brand .name { white-space: nowrap; }
+.brand .version { margin-left: auto; align-self: center; flex: none; white-space: nowrap; letter-spacing: 0; }
+.side-foot { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 12px; border-top: 1px solid #34425e; }
+.side-foot .credit { flex: 1; min-width: 0; border-top: 0; padding: 0; }

@@ -180,10 +180,11 @@ document.getElementById("app")!.innerHTML = `
       <div class="brand">
         <img src="${logoUrl}" alt="Ghost In The Script logo" />
         <div class="name">Ghost In<br />The Script</div>
+        <span class="version">v1.7.0</span>
       </div>
       <nav class="nav" aria-label="Library">
         <button aria-current="page" id="nav-scripts">${ICONS.scripts}<span>Scripts</span></button>
-        <button id="nav-assistant" title="Ask for changes in plain words">${ICONS.spark}<span>Assistant</span></button>
+        <button id="nav-assistant" title="Ask for changes in plain words (experimental)">${ICONS.spark}<span>Assistant</span><span class="ribbon" aria-label="Experimental">Experimental</span></button>
       </nav>
       <nav class="nav tools" aria-label="Preferences">
         <button id="btn-settings">${ICONS.settings}Settings</button>
@@ -207,13 +208,10 @@ document.getElementById("app")!.innerHTML = `
       </div>
       <input type="file" id="file" accept=".txt,.md,.markdown,.docx,.rtf" multiple hidden />
       <div class="side-foot">
+        <button class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+          <span id="theme-label">Light Mode</span><span class="theme-track" aria-hidden="true"><span class="theme-knob"><span class="sun">${ICONS.sun}</span><span class="moon">${ICONS.moon}</span></span></span>
+        </button>
         ${creditHtml()}
-        <div class="side-row">
-          <span class="version">v1.7.0</span>
-          <button class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
-            <span id="theme-label">Light Mode</span><span class="theme-track" aria-hidden="true"><span class="theme-knob"><span class="sun">${ICONS.sun}</span><span class="moon">${ICONS.moon}</span></span></span>
-          </button>
-        </div>
       </div>
     </aside>
 
@@ -330,7 +328,7 @@ document.getElementById("app")!.innerHTML = `
 
   <section class="assistant" id="assistant" aria-labelledby="as-title" hidden>
     <header class="as-head">
-      <h2 id="as-title">${ICONS.spark}Assistant</h2>
+      <h2 id="as-title">${ICONS.spark}Assistant<span class="as-tag">Experimental</span></h2>
       <span class="pill" id="as-state">Checking</span>
       <button class="icon-btn close-x" id="as-close" aria-label="Close" title="Close">${ICONS.close}</button>
     </header>
