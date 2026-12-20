@@ -2,6 +2,7 @@
 //   **bold**   *italic*   __underline__   ==highlight==
 //   [cue or note]   -> shown in the cue colour, never read by voice tracking
 //   {red}coloured text{/}   (any CSS colour name or #hex)
+//   {image:id}   on its own paragraph -> a picture or GIF from the script's images
 //   blank line = new paragraph, single line break = new line
 //   \*  \_  \=  \[  \{  -> the character itself, not a mark
 //
@@ -64,6 +65,7 @@ type Kind = "b" | "i" | "u" | "hl";
 export type Segment =
   | { type: "text"; text: string; b: boolean; i: boolean; u: boolean; hl: boolean; color: string | null }
   | { type: "cue"; text: string }
+  | { type: "image"; id: string }
   | { type: "br" };
 type TextSegment = Extract<Segment, { type: "text" }>;
 
@@ -201,13 +203,20 @@ function parseParagraph(para: string, isColor: (c: string) => boolean): Segment[
   return out;
 }
 
+/** A paragraph that is only `{image:id}` shows that picture. */
+const IMAGE_TOKEN = /^\{image:([a-z0-9]+)\}$/i;
+export const imageToken = (id: string) => `{image:${id}}`;
+
 const cssColor = (c: string) => typeof CSS !== "undefined" && CSS.supports("color", c);
 
 /** The script as paragraphs of segments, with the formatting marks worked out. */
 export function parseScript(body: string, isColor: (c: string) => boolean = cssColor): Segment[][] {
   const text = escapeChars(body.replace(/\r\n?/g, "\n")).trim();
   if (!text) return [];
-  return text.split(/\n[ \t]*\n+/).map((para) => parseParagraph(para, isColor));
+  return text.split(/\n[ \t]*\n+/).map((para): Segment[] => {
+    const image = IMAGE_TOKEN.exec(para.trim());
+    return image ? [{ type: "image", id: image[1] }] : parseParagraph(para, isColor);
+  });
 }
 
 function applyStyle(el: HTMLElement, seg: TextSegment) {
@@ -218,14 +227,28 @@ function applyStyle(el: HTMLElement, seg: TextSegment) {
   if (seg.color) el.style.color = seg.color;
 }
 
+export interface RenderOptions {
+  /** Fills in a picture's block; without it pictures are left out. */
+  image?: (id: string, block: HTMLElement) => void;
+}
+
 /** Renders the script into `container` and returns the words for scrolling and voice tracking. */
-export function renderScript(body: string, container: HTMLElement): RenderedScript {
+export function renderScript(body: string, container: HTMLElement, opts: RenderOptions = {}): RenderedScript {
   container.textContent = "";
   const words: HTMLElement[] = [];
   const tokens: Token[] = [];
   const vocab = new Set<string>();
 
   for (const para of parseScript(body)) {
+    if (para[0]?.type === "image") {
+      if (!opts.image) continue;
+      const block = document.createElement("div");
+      block.className = "img-block";
+      block.dataset.img = para[0].id;
+      opts.image(para[0].id, block);
+      container.appendChild(block);
+      continue;
+    }
     const p = document.createElement("p");
     p.className = "para";
 
@@ -241,6 +264,7 @@ export function renderScript(body: string, container: HTMLElement): RenderedScri
         p.appendChild(cue);
         continue;
       }
+      if (seg.type === "image") continue;
       const styled = seg.b || seg.i || seg.u || seg.hl || !!seg.color;
       for (const part of seg.text.split(/(\s+)/)) {
         if (!part) continue;

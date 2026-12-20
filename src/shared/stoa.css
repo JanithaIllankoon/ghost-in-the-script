@@ -74,6 +74,8 @@ button:hover { background: var(--hover); }
 button:active:not(:disabled) { transform: translateY(1px); }
 .primary, .go, .start { background: var(--blue); color: #fff; }
 .primary:hover, .go:hover, .start:hover { background: #163cba; }
+.danger-fill { background: var(--error); color: #fff; }
+.danger-fill:hover { background: #941c27; }
 button:disabled, button[aria-disabled="true"] { background: var(--control); color: var(--muted); cursor: default; }
 button svg, .line-icon svg {
   flex: none;
@@ -122,3 +124,10 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Pictures and GIFs in scripts (filled in by shared/images.ts) */
+.img-block { display: flex; justify-content: center; margin: 0 0 1.1em; }
+.img-block[data-align="left"] { justify-content: flex-start; }
+.img-block[data-align="right"] { justify-content: flex-end; }
+.img-frame { position: relative; width: var(--img-w, 60%); line-height: 0; }
+.img-frame img { display: block; width: 100%; height: auto; opacity: var(--img-o, 1); }
+.img-block.missing { padding: 16px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.4; }

@@ -187,12 +187,36 @@ export const DEFAULT_SETTINGS: Settings = {
   hotkeys: { ...DEFAULT_HOTKEYS },
 };
 
+export type ImageAlign = "left" | "center" | "right";
+
+/** A picture or GIF in a script. The script's text holds `{image:id}` where it goes. */
+export interface ScriptImage {
+  /** File name in the app's images folder. */
+  file: string;
+  /** Width as a % of the text column, 10-100. */
+  width: number;
+  align: ImageAlign;
+  /** 10-100. */
+  opacity: number;
+}
+
+export const IMAGE_DEFAULTS: Omit<ScriptImage, "file"> = { width: 60, align: "center", opacity: 100 };
+
 export interface Script {
   id: string;
   title: string;
   body: string;
   createdAt: number;
   updatedAt: number;
+  /** Pictures placed in the script, by id. */
+  images?: Record<string, ScriptImage>;
+}
+
+/** What the controls window sends the prompter for the open script. */
+export interface ScriptPayload {
+  id: string | null;
+  body: string;
+  images: Record<string, ScriptImage>;
 }
 
 /** Version of the save file layout. Each step in `migrate` runs once, then the file is saved at this version. */

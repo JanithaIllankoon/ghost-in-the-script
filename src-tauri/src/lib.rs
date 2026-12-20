@@ -1,5 +1,6 @@
 mod capture;
 mod hotkeys;
+mod images;
 mod overlay;
 mod remote;
 mod store;
@@ -10,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, Runtime, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Runtime, WindowEvent};
 use tauri_plugin_window_state::StateFlags;
 
 pub fn show_window<R: Runtime>(app: &AppHandle<R>, label: &str) {
@@ -107,14 +108,29 @@ pub fn move_prompter_top_centre<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// Saved window sizes and positions. Renamed when the default layout changes, so every
+/// install starts once from the new default instead of an old saved size.
+const WINDOW_STATE_FILE: &str = ".window-state-v2.json";
+
+/// A square in the middle of the main screen, big enough to read at a glance.
+fn place_prompter_centre_square(app: &AppHandle) {
+    let Some(w) = app.get_webview_window("prompter") else { return };
+    if let Ok(Some(monitor)) = w.primary_monitor() {
+        let m = monitor.size();
+        let pos = monitor.position();
+        let side = (m.width.min(m.height) as f64 * 0.65) as u32;
+        let _ = w.set_size(PhysicalSize::new(side, side));
+        let x = pos.x + (m.width as i32 - side as i32) / 2;
+        let y = pos.y + (m.height as i32 - side as i32) / 2;
+        let _ = w.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
 /// First launch only (no saved window positions yet).
 fn place_prompter_first_run(app: &AppHandle) {
-    let state_file = app
-        .path()
-        .app_config_dir()
-        .map(|d| d.join(tauri_plugin_window_state::DEFAULT_FILENAME));
+    let state_file = app.path().app_config_dir().map(|d| d.join(WINDOW_STATE_FILE));
     if !matches!(state_file, Ok(ref p) if p.exists()) {
-        move_prompter_top_centre(app);
+        place_prompter_centre_square(app);
     }
 }
 
@@ -184,6 +200,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .with_filename(WINDOW_STATE_FILE)
                 .build(),
         )
         .manage(TaskbarHidden(AtomicBool::new(true)))
@@ -193,6 +210,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             store::load_data,
             store::save_data,
+            images::image_save,
+            images::image_read,
             capture::set_capture_hidden,
             capture::capture_state,
             hotkeys::set_hotkeys,

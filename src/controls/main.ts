@@ -7,7 +7,8 @@ import { importFile } from "../shared/importers";
 import { renderSections, shortcutSections } from "../shared/shortcuts";
 import { creditHtml, initSplash, splashHtml } from "./splash";
 import { initTheme } from "./theme";
-import { countWords, renderScript } from "../shared/markup";
+import { countWords, imageToken, renderScript } from "../shared/markup";
+import { PICTURE_ACCEPT, fillPicture, isPicture, savePicture } from "../shared/images";
 import { WELCOME_SCRIPT, WELCOME_TITLE } from "../shared/sample";
 import {
   ACTION_LABELS,
@@ -15,6 +16,7 @@ import {
   DATA_VERSION,
   DEFAULT_HOTKEYS,
   DEFAULT_SETTINGS,
+  IMAGE_DEFAULTS,
   MODE_LABELS,
   normalizeData,
   uid,
@@ -26,6 +28,8 @@ import {
   type RemoteInfo,
   type ScrollMode,
   type Script,
+  type ScriptImage,
+  type ScriptPayload,
   type Settings,
 } from "../shared/types";
 
@@ -84,7 +88,8 @@ function pushScript(immediate = false) {
   clearTimeout(scriptTimer);
   const send = () => {
     const s = active();
-    emitTo("prompter", "gp:script", { id: s?.id ?? null, body: s?.body ?? "" }).catch(() => {});
+    const payload: ScriptPayload = { id: s?.id ?? null, body: s?.body ?? "", images: s?.images ?? {} };
+    emitTo("prompter", "gp:script", payload).catch(() => {});
   };
   if (immediate) send();
   else scriptTimer = window.setTimeout(send, 250);
@@ -127,6 +132,7 @@ const ICONS = {
   trash: icon('<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'),
   marker: icon('<path d="m5 13 10-10 6 6-10 10H7l-2-2zM9 9l6 6M3 21h18"/>'),
   cue: icon('<path d="M8 4H4v16h4M16 4h4v16h-4M9 12h6"/>'),
+  picture: icon('<rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2"/><path d="m3 18 6-5 4 3 3-2 5 4"/>'),
   scripts: icon('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h5M9.5 15.5h5"/>'),
   settings: icon('<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>'),
   hotkeys: icon('<rect x="3" y="6" width="18" height="12"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/>'),
@@ -141,6 +147,7 @@ const ICONS = {
   voice: icon('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
   follow: icon('<path d="M4 12h.01M7.5 9v6M11 5.5v13M14.5 8v8M18 10.5v3M21 12h.01"/>'),
   check: icon('<path d="m6 12.5 4 4 8-9"/>'),
+  chevronDown: icon('<path d="m6 9.5 6 6 6-6"/>'),
   close: icon('<path d="M6 6l12 12M18 6 6 18"/>'),
   eyeOff: icon('<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.9 3.6M6.4 7.6A14 14 0 0 0 2.5 12c1 2 4.5 6 9.5 6 1.4 0 2.6-.3 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   eye: icon('<path d="M2.5 12c1-2 4.5-6 9.5-6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z"/><circle cx="12" cy="12" r="3"/>'),
@@ -222,13 +229,15 @@ document.getElementById("app")!.innerHTML = `
         <span class="write-meta"><b id="wc">0</b> Words · <b id="dur">0:00</b> At 150 wpm</span>
       </div>
       <div class="format-bar" role="toolbar" aria-label="Formatting">
-        <button data-wrap="**" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b><span class="fmt-label">Bold</span></button>
-        <button data-wrap="*" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i><span class="fmt-label">Italic</span></button>
-        <button data-wrap="__" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u><span class="fmt-label">Underline</span></button>
-        <button data-wrap="==" title="Highlight (Ctrl+H)" aria-label="Highlight">${ICONS.marker}<span class="fmt-label">Highlight</span></button>
-        <button id="btn-cue" title="Add Cue" aria-label="Add Cue">${ICONS.cue}<span class="fmt-label">Cue</span></button>
+        <button data-wrap="**" title="Bold (Ctrl+B)" aria-label="Bold"><span class="fmt-icon"><b>B</b></span><span class="fmt-label">Bold</span></button>
+        <button data-wrap="*" title="Italic (Ctrl+I)" aria-label="Italic"><span class="fmt-icon"><i>I</i></span><span class="fmt-label">Italic</span></button>
+        <button data-wrap="__" title="Underline (Ctrl+U)" aria-label="Underline"><span class="fmt-icon"><u>U</u></span><span class="fmt-label">Underline</span></button>
+        <button data-wrap="==" title="Highlight (Ctrl+H)" aria-label="Highlight"><span class="fmt-icon">${ICONS.marker}</span><span class="fmt-label">Highlight</span></button>
+        <button id="btn-cue" title="Add Cue" aria-label="Add Cue"><span class="fmt-icon">${ICONS.cue}</span><span class="fmt-label">Cue</span></button>
         <label class="color-pick" title="Text Colour"><input type="color" id="fmt-color" value="#204fda" aria-label="Text Colour" /><span class="fmt-label">Colour</span></label>
-        <button class="info" id="btn-help" aria-label="Formatting Help" title="Formatting Help" aria-expanded="false" aria-controls="help-pop">${ICONS.about}<span class="fmt-label">Help</span></button>
+        <button id="btn-pic" title="Add A Picture Or GIF (or paste one)" aria-label="Add Picture"><span class="fmt-icon">${ICONS.picture}</span><span class="fmt-label">Picture</span></button>
+        <input type="file" id="pic-file" accept="${PICTURE_ACCEPT}" multiple hidden />
+        <button class="info" id="btn-help" aria-label="Formatting Help" title="Formatting Help" aria-expanded="false" aria-controls="help-pop">${ICONS.about}</button>
         <div class="help-pop" id="help-pop" role="dialog" aria-label="Formatting Help" hidden>
           <h3>Formatting Help</h3>
           <dl>
@@ -238,6 +247,7 @@ document.getElementById("app")!.innerHTML = `
             <dt>==highlight==</dt><dd>highlighted words</dd>
             <dt>[note]</dt><dd><span class="cue-sample">a cue for you</span>, not read by voice tracking</dd>
             <dt>{red}words{/}</dt><dd>any colour name or #hex</dd>
+            <dt>{image:…}</dt><dd>a picture or GIF, added with the Picture button. Size and place it from the prompter</dd>
             <dt>blank line</dt><dd>new paragraph</dd>
             <dt>\\*  \\_  \\=</dt><dd>the character itself, not a mark</dd>
           </dl>
@@ -283,11 +293,12 @@ document.getElementById("app")!.innerHTML = `
             <h2 class="group-title" id="modes-title">Scrolling Mode</h2>
             <button class="info" id="mode-info" aria-label="About Scrolling Modes" title="About Scrolling Modes">${ICONS.about}</button>
           </div>
-          <fieldset class="modes" id="modes" aria-labelledby="modes-title">
+          <fieldset class="modes collapsed" id="modes" aria-labelledby="modes-title">
             ${(["manual", "voice", "follow"] as ScrollMode[]).map((m) => `
               <label class="mode">
                 <input type="radio" name="mode" value="${m}" />
                 <span class="tick" aria-hidden="true">${ICONS.check}</span>
+                <span class="mode-chev" aria-hidden="true">${ICONS.chevronDown}</span>
                 <span class="mode-icon" aria-hidden="true">${ICONS[m]}</span>
                 <b>${MODE_LABELS[m]}</b>
               </label>`).join("")}
@@ -411,6 +422,8 @@ function choiceDialog(title: string, body: string, okLabel: string, okClass: str
   alt.hidden = !altLabel;
   alt.textContent = altLabel ?? "";
   alt.className = altClass;
+  // Red title and edge whenever one of the choices is the risky one.
+  $("dialog-title").closest(".dialog")!.classList.toggle("risky", `${okClass} ${altClass}`.includes("danger-fill"));
   dialogReturnFocus = document.activeElement as HTMLElement;
   $("dialog-backdrop").hidden = false;
   $("dialog-cancel").focus();
@@ -1272,8 +1285,20 @@ function noticeSound(kind: Notice["kind"]) {
 function buildPresent() {
   // The same plain sliders as in Settings.
   $("quick").append(renderField(speedField), renderField(fontSizeField));
+  // The list shows just the chosen mode. A click opens it; picking a mode closes it again.
+  const modes = $("modes");
+  // Arrow keys move between radios with a "click" too; those change the mode without opening the list.
+  let arrowKey = false;
+  modes.addEventListener("keydown", (e) => (arrowKey = e.key.startsWith("Arrow")));
   document.querySelectorAll<HTMLInputElement>('#modes input[name="mode"]').forEach((r) => {
     r.onchange = () => r.checked && set("mode", r.value as ScrollMode);
+    r.onclick = () => {
+      if (arrowKey) arrowKey = false;
+      else modes.classList.toggle("collapsed");
+    };
+  });
+  document.addEventListener("click", (e) => {
+    if (!modes.contains(e.target as Node)) modes.classList.add("collapsed");
   });
   refreshers.push(() => {
     const s = S();
@@ -1568,7 +1593,8 @@ function loadEditor() {
 let previewing = false;
 function renderPreview() {
   const box = $("preview");
-  renderScript(bodyEl.value, box);
+  const images = active()?.images ?? {};
+  renderScript(bodyEl.value, box, { image: (id, block) => fillPicture(block, images[id]) });
   if (!box.childElementCount) box.innerHTML = '<p class="preview-empty">Nothing to preview yet.</p>';
 }
 function setPreview(on: boolean) {
@@ -1583,7 +1609,7 @@ function setPreview(on: boolean) {
   $("btn-preview").title = tip;
   $("btn-preview").setAttribute("aria-label", tip);
   // The formatting buttons only work on the editable text.
-  document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(".format-bar [data-wrap], #btn-cue, #fmt-color").forEach((b) => (b.disabled = on));
+  document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(".format-bar [data-wrap], #btn-cue, #fmt-color, #btn-pic").forEach((b) => (b.disabled = on));
   (on ? $("preview") : bodyEl).focus();
 }
 $("btn-preview").onclick = () => setPreview(!previewing);
@@ -1606,9 +1632,10 @@ function selectScript(id: string) {
   pushScript(true);
 }
 
-function addScript(title: string, body: string) {
+function addScript(title: string, body: string, images?: Record<string, ScriptImage>) {
   const now = Date.now();
   const s: Script = { id: uid(), title, body, createdAt: now, updatedAt: now };
+  if (images && Object.keys(images).length) s.images = structuredClone(images);
   data.scripts.push(s);
   selectScript(s.id);
   return s;
@@ -1688,7 +1715,7 @@ $<HTMLInputElement>("file").onchange = async (e) => {
 $("btn-dup").onclick = () => {
   const s = active();
   if (!s) return;
-  addScript(`${s.title || "Untitled Script"} (copy)`, s.body);
+  addScript(`${s.title || "Untitled Script"} (copy)`, s.body, s.images);
   toast("Copy created");
 };
 $("btn-del").onclick = async () => {
@@ -1753,7 +1780,93 @@ window.addEventListener("drop", (e) => {
   dragDepth = 0;
   drop.hidden = true;
   const files = Array.from(e.dataTransfer?.files ?? []);
-  if (files.length) importFiles(files);
+  const pictures = files.filter(isPicture);
+  if (pictures.length) addPictures(pictures);
+  const scripts = files.filter((f) => !isPicture(f));
+  if (scripts.length) importFiles(scripts);
+});
+
+// ---------- Pictures and GIFs ----------
+/** Saves the pictures and puts each on its own line at the cursor. */
+async function addPictures(files: File[]) {
+  const s = active();
+  if (!s) return;
+  if (previewing) setPreview(false);
+  const tokens: string[] = [];
+  for (const f of files) {
+    try {
+      const file = await savePicture(f);
+      const id = uid();
+      s.images = { ...(s.images ?? {}), [id]: { file, ...IMAGE_DEFAULTS } };
+      tokens.push(imageToken(id));
+    } catch (err) {
+      toast(`Couldn't add ${f.name}: ${err}`, true);
+    }
+  }
+  if (!tokens.length) return;
+  // A picture is a paragraph of its own: blank lines either side.
+  const start = bodyEl.selectionStart;
+  const end = bodyEl.selectionEnd;
+  const before = bodyEl.value.slice(0, start);
+  const after = bodyEl.value.slice(end);
+  const lead = !before.trim() ? "" : before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+  const tail = !after.trim() ? "" : after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+  bodyEl.focus();
+  bodyEl.setRangeText(lead + tokens.join("\n\n") + tail, start, end, "end");
+  bodyEl.dispatchEvent(new Event("input"));
+  toast(tokens.length === 1 ? "Picture added. In the prompter, hover it and press the pencil to size and place it." : `${tokens.length} pictures added`);
+}
+$("btn-pic").onclick = () => $<HTMLInputElement>("pic-file").click();
+$<HTMLInputElement>("pic-file").onchange = async (e) => {
+  const input = e.target as HTMLInputElement;
+  await addPictures(Array.from(input.files ?? []));
+  input.value = "";
+};
+bodyEl.addEventListener("paste", (e) => {
+  const pictures = Array.from(e.clipboardData?.files ?? []).filter(isPicture);
+  if (!pictures.length) return;
+  e.preventDefault();
+  addPictures(pictures);
+});
+
+/** Takes `{image:id}` and the blank line around it out of the text. */
+function removeImageToken(body: string, id: string) {
+  const re = new RegExp(`\\n*[ \\t]*\\{image:${id}\\}[ \\t]*\\n*`);
+  return body.replace(re, (m, at: number) => (at === 0 || at + m.length >= body.length ? "" : "\n\n"));
+}
+
+// The prompter's picture panel: changes arrive as the sliders move, so they save as they go.
+listen<{ scriptId: string; id: string; image: ScriptImage }>("gp:image-patch", (e) => {
+  const { scriptId, id, image } = e.payload;
+  const s = data.scripts.find((x) => x.id === scriptId);
+  if (!s?.images?.[id]) return;
+  s.images = { ...s.images, [id]: image };
+  s.updatedAt = Date.now();
+  setSaveStatus("saving");
+  save();
+  pushScript();
+  if (previewing && s === active()) renderPreview();
+});
+listen<{ scriptId: string; id: string }>("gp:image-remove", (e) => {
+  const { scriptId, id } = e.payload;
+  const s = data.scripts.find((x) => x.id === scriptId);
+  if (!s) return;
+  s.body = removeImageToken(s.body, id);
+  if (s.images) {
+    const { [id]: _gone, ...rest } = s.images;
+    s.images = rest;
+  }
+  s.updatedAt = Date.now();
+  if (s === active()) {
+    bodyEl.value = s.body;
+    updateStats();
+    if (previewing) renderPreview();
+  }
+  setSaveStatus("saving");
+  save();
+  pushScript(true);
+  renderList();
+  toast("Picture removed");
 });
 
 // ---------- Window, capture & hotkeys ----------

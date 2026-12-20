@@ -17,6 +17,7 @@ const status = {
 (window as any).__preview = { status, get stored() { return stored; } };
 (window as any).__emit = emit;
 const log: string[] = [];
+const pictures = new Map<string, ArrayBuffer>();
 (window as any).__log = log;
 
 function pushStatus() {
@@ -87,6 +88,15 @@ const handler = async (cmd: string, args: any): Promise<unknown> => {
         return { width: 900, height: 340 };
       case "plugin:window|primary_monitor":
         return { name: "Display", size: { width: 1920, height: 1080 }, position: { x: 0, y: 0 }, scaleFactor: 1.25, workArea: { position: { x: 0, y: 0 }, size: { width: 1920, height: 1032 } } };
+      case "image_save": {
+        // The page sends the picture's bytes as the raw body.
+        const name = `pic${pictures.size + 1}.${(args as any)?.ext ?? "png"}`;
+        pictures.set(name, (args as Uint8Array).slice().buffer);
+        return name;
+      }
+      case "image_read":
+        if (!pictures.has(args.file)) throw "This picture's file is missing.";
+        return pictures.get(args.file);
       default:
         return null;
     }

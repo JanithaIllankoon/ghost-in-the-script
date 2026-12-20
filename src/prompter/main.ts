@@ -6,6 +6,7 @@ type ResizeDirection = Parameters<ReturnType<typeof getCurrentWindow>["startResi
 
 import { VoiceTracker } from "../shared/align";
 import { renderScript, type RenderedScript } from "../shared/markup";
+import { fillPicture, stylePicture } from "../shared/images";
 import { renderSections, shortcutSections } from "../shared/shortcuts";
 import {
   DATA_VERSION,
@@ -19,6 +20,8 @@ import {
   type PrompterStatus,
   type RemoteInfo,
   type ScrollMode,
+  type ScriptImage,
+  type ScriptPayload,
   type Settings,
 } from "../shared/types";
 
@@ -45,6 +48,7 @@ const ICON = {
   help: '<svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8M12 16.8h.01"/></svg>',
   clock: '<svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" class="stroke"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
 };
 
 document.getElementById("app")!.innerHTML = `
@@ -58,6 +62,17 @@ document.getElementById("app")!.innerHTML = `
     <div id="progress"><div id="progress-bar"></div></div>
     <div id="timer" class="line-icon">${ICON.clock}<span id="timer-text"></span></div>
     <div id="toast"></div>
+    <div id="img-panel" role="dialog" aria-labelledby="ip-title" hidden>
+      <div class="ip-head"><h3 id="ip-title">Picture</h3><button id="ip-close" aria-label="Close" title="Close">${ICON.close}</button></div>
+      <label class="ip-field"><span class="ip-lbl">Size <b id="ip-size-val"></b></span><input type="range" id="ip-size" min="10" max="100" step="1" /></label>
+      <div class="ip-field"><span class="ip-lbl">Position</span>
+        <div class="ip-seg" role="group" aria-label="Position">
+          <button data-align="left">Left</button><button data-align="center">Centre</button><button data-align="right">Right</button>
+        </div>
+      </div>
+      <label class="ip-field"><span class="ip-lbl">Transparency <b id="ip-fade-val"></b></span><input type="range" id="ip-fade" min="0" max="90" step="1" /></label>
+      <button class="danger-fill" id="ip-remove">Remove Picture</button>
+    </div>
     <div id="ct-chip" class="pill" hidden></div>
     <div id="tip" role="dialog" aria-labelledby="tip-count" hidden>
       <div class="tip-count" id="tip-count"></div>
@@ -165,6 +180,9 @@ const toolbar = $("toolbar");
 let settings: Settings = { ...DEFAULT_SETTINGS };
 let scriptId: string | null = null;
 let scriptBody = "";
+let scriptImages: Record<string, ScriptImage> = {};
+/** The picture the picture panel is open for. */
+let editingImage: string | null = null;
 let rendered: RenderedScript = { words: [], tokens: [], vocabulary: [], wordCount: 0 };
 const tracker = new VoiceTracker();
 
@@ -277,6 +295,8 @@ function applySettings() {
   $("tb-through").classList.toggle("active", s.clickThrough);
   $("tb-through").setAttribute("aria-checked", String(s.clickThrough));
   root.classList.toggle("click-through", s.clickThrough);
+  // Clicks go to the app underneath now, so the panel couldn't be used.
+  if (s.clickThrough) closeImagePanel();
 
   win.setAlwaysOnTop(s.alwaysOnTop).catch(() => {});
   win.setIgnoreCursorEvents(s.clickThrough).catch(() => {});
@@ -350,14 +370,17 @@ function draw() {
 }
 
 // ---------- Script ----------
-function setScript(id: string | null, body: string) {
+function setScript(id: string | null, body: string, images: Record<string, ScriptImage> = {}) {
   const sameScript = id === scriptId;
   const keepWord = sameScript ? Math.max(0, wordAtGuide()) : 0;
   scriptId = id;
   scriptBody = body;
+  scriptImages = images;
   readUpTo = -1;
-  rendered = renderScript(body, content);
-  emptyEl.classList.toggle("on", rendered.wordCount === 0);
+  rendered = renderScript(body, content, { image: renderPicture });
+  if (editingImage && (!sameScript || !scriptImages[editingImage])) closeImagePanel();
+  else if (editingImage) markEditing();
+  emptyEl.classList.toggle("on", rendered.wordCount === 0 && !content.querySelector(".img-block"));
   tracker.setTokens(rendered.tokens, sameScript ? keepWord : undefined);
   if (!sameScript) {
     y = 0;
@@ -372,6 +395,69 @@ function setScript(id: string | null, body: string) {
   syncVoice();
   draw();
 }
+
+// ---------- Pictures ----------
+function renderPicture(id: string, block: HTMLElement) {
+  const frame = fillPicture(block, scriptImages[id]);
+  if (!frame) return;
+  const edit = document.createElement("button");
+  edit.className = "img-edit";
+  edit.title = "Size, place and fade this picture";
+  edit.setAttribute("aria-label", "Edit picture");
+  edit.innerHTML = ICON.pencil;
+  edit.onclick = (ev) => {
+    ev.stopPropagation();
+    openImagePanel(id);
+  };
+  frame.appendChild(edit);
+}
+const imagePanel = $("img-panel");
+function markEditing() {
+  content.querySelectorAll(".img-frame.editing").forEach((f) => f.classList.remove("editing"));
+  if (editingImage) content.querySelector(`.img-block[data-img="${editingImage}"] .img-frame`)?.classList.add("editing");
+}
+function syncImagePanel() {
+  const img = editingImage ? scriptImages[editingImage] : undefined;
+  if (!img) return;
+  $<HTMLInputElement>("ip-size").value = String(img.width);
+  $("ip-size-val").textContent = `${img.width}%`;
+  const fade = 100 - img.opacity;
+  $<HTMLInputElement>("ip-fade").value = String(fade);
+  $("ip-fade-val").textContent = `${fade}%`;
+  imagePanel.querySelectorAll<HTMLButtonElement>("[data-align]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.align === img.align)));
+}
+function openImagePanel(id: string) {
+  if (!scriptImages[id]) return;
+  closeHelp();
+  editingImage = id;
+  syncImagePanel();
+  markEditing();
+  imagePanel.hidden = false;
+  $("ip-size").focus();
+}
+function closeImagePanel() {
+  editingImage = null;
+  imagePanel.hidden = true;
+  markEditing();
+}
+/** Applies a change on screen at once and sends it to the controls window to save. */
+function updateImage(patch: Partial<ScriptImage>) {
+  const id = editingImage;
+  if (!id || !scriptId || !scriptImages[id]) return;
+  const image = { ...scriptImages[id], ...patch };
+  scriptImages = { ...scriptImages, [id]: image };
+  content.querySelectorAll<HTMLElement>(`.img-block[data-img="${id}"]`).forEach((b) => stylePicture(b, image));
+  syncImagePanel();
+  emitTo("main", "gp:image-patch", { scriptId, id, image }).catch(() => {});
+}
+$("ip-size").oninput = (e) => updateImage({ width: Number((e.target as HTMLInputElement).value) });
+$("ip-fade").oninput = (e) => updateImage({ opacity: 100 - Number((e.target as HTMLInputElement).value) });
+imagePanel.querySelectorAll<HTMLButtonElement>("[data-align]").forEach((b) => (b.onclick = () => updateImage({ align: b.dataset.align as ScriptImage["align"] })));
+$("ip-close").onclick = () => closeImagePanel();
+$("ip-remove").onclick = () => {
+  if (editingImage && scriptId) emitTo("main", "gp:image-remove", { scriptId, id: editingImage }).catch(() => {});
+  closeImagePanel();
+};
 
 // ---------- Playback ----------
 function play() {
@@ -761,8 +847,9 @@ listen<Settings>("gp:settings", (e) => {
   }
   applySettings();
 });
-listen<{ id: string | null; body: string }>("gp:script", (e) => {
-  if (e.payload.id !== scriptId || e.payload.body !== scriptBody) setScript(e.payload.id, e.payload.body);
+listen<ScriptPayload>("gp:script", (e) => {
+  const { id, body, images = {} } = e.payload;
+  if (id !== scriptId || body !== scriptBody || JSON.stringify(images) !== JSON.stringify(scriptImages)) setScript(id, body, images);
 });
 /** Id of the last phone remote command carried out, sent back in the status so the phone can time it. */
 let lastRid = 0;
@@ -1059,11 +1146,17 @@ content.addEventListener("dblclick", (ev) => {
 // Keyboard (when the prompter itself has focus)
 window.addEventListener("keydown", (ev) => {
   const k = ev.key;
+  // Keys in the picture panel move its sliders, not the script.
+  if ((ev.target as HTMLElement).closest?.("#img-panel")) {
+    if (k === "Escape") { ev.preventDefault(); closeImagePanel(); }
+    return;
+  }
   if (!$("help").hidden) {
     if (k === "Escape" || k === "?") { ev.preventDefault(); closeHelp(); }
     return;
   }
   if (!$("pair").hidden && k === "Escape") { ev.preventDefault(); closePair(); return; }
+  if (!imagePanel.hidden && k === "Escape") { ev.preventDefault(); closeImagePanel(); return; }
   if (k === "Tab" && $("pair").hidden) showToolbar();
   if (k === " " && ev.target instanceof HTMLButtonElement && ev.target.matches(":focus-visible")) return;
   if ((ev.ctrlKey && (k === "/" || ev.code === "Slash")) || k === "?") { ev.preventDefault(); openHelp(); return; }
@@ -1092,7 +1185,7 @@ async function init() {
       settings = data.settings;
       const s = data.scripts.find((x) => x.id === data.activeScriptId);
       applySettings();
-      setScript(s?.id ?? null, s?.body ?? "");
+      setScript(s?.id ?? null, s?.body ?? "", s?.images ?? {});
     } else {
       applySettings();
       setScript(null, "");

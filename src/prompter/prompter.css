@@ -134,7 +134,7 @@ body { user-select: none; background: transparent; }
   color: var(--ink);
   padding: 16px;
 }
-#countdown { font-size: min(48vh, 220px); font-weight: 800; line-height: 1; color: var(--accent); }
+#countdown { background: color-mix(in srgb, var(--paper) 72%, transparent); font-size: min(48vh, 220px); font-weight: 800; line-height: 1; color: var(--accent); }
 #empty.on, #countdown.on { display: grid; }
 #toast { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 8px 16px; background: var(--ink); color: var(--paper); display: none; font-size: 14px; max-width: 90%; overflow-wrap: anywhere; }
 #toast.on { display: block; }
@@ -152,9 +152,11 @@ body { user-select: none; background: transparent; }
   right: 0;
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  background: var(--paper);
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgb(6 14 34 / 24%);
   visibility: hidden;
   cursor: grab;
   z-index: 10;
@@ -165,7 +167,7 @@ body { user-select: none; background: transparent; }
   top: 100%;
   width: 132px;
   height: 20px;
-  background: var(--paper);
+  background: var(--card);
   color: var(--muted);
   display: flex;
   gap: 5px;
@@ -175,8 +177,9 @@ body { user-select: none; background: transparent; }
 }
 #drag-handle:active { cursor: grabbing; }
 #drag-handle i { background: currentColor; width: 3px; height: 3px; pointer-events: none; }
-.tb-item { display: grid; justify-items: center; gap: 4px; }
-.tb-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tb-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+/* Labels take no width, so the gap between controls is set by the controls alone. */
+.tb-label { width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--muted); }
 .sep { display: none; }
 #toolbar button, .side-arrow, #pair-close, #help-close { width: 44px; padding: 0; }
 #tb-play, #toolbar .toggle.active, #tb-through.tip-focus, #drag-handle.tip-focus, #tip-ok { background: var(--blue); color: white; }
@@ -282,3 +285,52 @@ body { user-select: none; background: transparent; }
   border-right: 2px solid var(--guide);
   border-bottom: 2px solid var(--guide);
 }
+
+/* Pictures in the script */
+#content .img-block { margin: 0 0 var(--ps); }
+#content .img-block:last-child { margin-bottom: 0; }
+.img-frame.editing { outline: 3px solid var(--blue); outline-offset: 4px; }
+.img-edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgb(6 14 34 / 30%);
+  visibility: hidden;
+}
+.img-edit:hover { background: var(--blue); color: #fff; }
+#root:not(.click-through) .img-frame:hover .img-edit, .img-frame.editing .img-edit { visibility: visible; }
+
+/* Picture panel: opened from a picture's pencil */
+#img-panel {
+  position: absolute;
+  top: 88px;
+  right: 12px;
+  z-index: 15;
+  display: grid;
+  gap: 16px;
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100% - 100px);
+  overflow: auto;
+  padding: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgb(6 14 34 / 30%);
+}
+.ip-head { display: flex; align-items: center; justify-content: space-between; }
+.ip-head h3 { font-size: 18px; }
+#ip-close { width: 36px; height: 36px; padding: 0; background: none; }
+#ip-close:hover { color: var(--blue); }
+.ip-field { display: grid; gap: 8px; }
+.ip-lbl { display: flex; justify-content: space-between; font-weight: 700; }
+.ip-lbl b { color: var(--accent); }
+#img-panel input[type="range"] { width: 100%; height: 20px; padding: 0; background: none; accent-color: var(--blue); }
+.ip-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.ip-seg button { height: 36px; padding: 0 4px; }
+.ip-seg [aria-pressed="true"], .ip-seg [aria-pressed="true"]:hover { background: var(--blue); color: #fff; }
