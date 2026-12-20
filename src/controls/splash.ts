@@ -1,6 +1,3 @@
-// Start screen: credits the author, asks for a GitHub star, then the logo floats
-// like a ghost into the credit badge at the bottom right of the app.
-
 import { invoke } from "@tauri-apps/api/core";
 
 import logoUrl from "../assets/logo-256.png";
@@ -12,16 +9,28 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5
 export function splashHtml(): string {
   return `
   <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-ask">
-    <div class="splash-card">
+    <div class="splash-art">
       <img class="splash-logo" id="splash-logo" src="${logoUrl}" alt="" />
-      <h1 id="splash-title">Ghost In The Script</h1>
+      <svg viewBox="0 0 520 410" aria-hidden="true">
+        <circle cx="260" cy="205" r="196" fill="#204fda"/>
+        <path fill="#101a32" d="M227 36h66v62h-66zM239 287h42v71h-42zM152 356h216v16H152z"/>
+        <circle cx="260" cy="64" r="18" fill="#92b4ff"/>
+        <circle cx="260" cy="64" r="8" fill="#101a32"/>
+        <path fill="#fff" d="M52 88h416v214H52z"/>
+        <path fill="#101a32" d="M66 102h388v186H66z"/>
+        <path fill="#92b4ff" d="M128 132h264v12H128zM128 159h212v12H128zM128 221h248v12H128zM128 248h160v12H128z"/>
+        <path fill="#fff" d="M128 188h266v15H128zM80 181l24 14-24 14zM440 181l-24 14 24 14z"/>
+      </svg>
+    </div>
+    <div class="splash-copy">
+      <h1 id="splash-title">Ghost In<br />The Script</h1>
       <p class="splash-made">Made by <strong>${AUTHOR}</strong></p>
-      <p class="splash-ask" id="splash-ask">If it saves you a retake, a star on GitHub<br />helps other presenters find it.</p>
+      <p class="splash-ask" id="splash-ask">If it saves you a retake, a star on GitHub helps other presenters find it.</p>
       <div class="splash-actions">
-        <button class="btn splash-star" id="splash-star">${STAR}<span>Star on GitHub</span></button>
-        <button class="btn primary splash-continue" id="splash-continue" aria-disabled="true">Continue to the App</button>
+        <button id="splash-star">${STAR}Star On GitHub</button>
+        <button class="primary" id="splash-continue" aria-disabled="true">Continue</button>
       </div>
-      <p class="splash-status" id="splash-status" role="status">Opening your scripts…</p>
+      <p class="splash-status pill" id="splash-status" role="status">Opening Scripts</p>
     </div>
   </div>`;
 }
@@ -29,8 +38,7 @@ export function splashHtml(): string {
 export function creditHtml(): string {
   return `
   <div class="credit" id="credit">
-    <img class="credit-logo" id="credit-logo" src="${logoUrl}" alt="" />
-    <div class="credit-text"><span>Made by</span><b>${AUTHOR}</b></div>
+    <div class="credit-text"><span>Made By</span><b>${AUTHOR}</b></div>
     <button class="btn small credit-star" id="credit-star" title="Opens the project on GitHub" aria-label="Star Ghost In The Script on GitHub">${STAR}</button>
   </div>`;
 }
@@ -71,86 +79,22 @@ export function initSplash(opts: SplashOptions) {
   $("splash-star").focus();
 
   function leave() {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const from = $("splash-logo");
-    const to = $("credit-logo");
-    const star = $("credit-star");
-    to.scrollIntoView({ block: "nearest" });
-
-    const done = () => {
-      splash.hidden = true;
-      to.style.visibility = "";
-      // Once the ghost lands, the star next to it pops with a yellow glow.
-      star.classList.add("pop");
-      star.addEventListener("animationend", () => star.classList.remove("pop"), { once: true });
-      opts.onContinue();
-    };
-
-    if (reduce) {
-      splash.hidden = true;
-      done();
-      return;
-    }
-
-    const a = from.getBoundingClientRect();
-    const b = to.getBoundingClientRect();
-    const ghost = from.cloneNode() as HTMLImageElement;
-    ghost.removeAttribute("id");
-    ghost.className = "ghost-flight";
-    Object.assign(ghost.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
-    document.body.appendChild(ghost);
-    from.style.visibility = "hidden";
-    to.style.visibility = "hidden";
-    splash.classList.add("leaving");
-
-    // A drifting path: an upward arc with a side-to-side sway that settles as it lands,
-    // and a little transparency mid-flight, the way a ghost would wander off.
-    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    const endScale = b.width / a.width;
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const frames: Keyframe[] = [];
-    const steps = 24;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const p = ease(t);
-      const sway = Math.sin(t * Math.PI * 3) * 46 * (1 - t);
-      const lift = -Math.sin(t * Math.PI) * 120;
-      const bob = Math.sin(t * Math.PI * 5) * 8 * (1 - t);
-      const x = dx * p + sway;
-      const y = dy * p + lift + bob;
-      const s = 1 + (endScale - 1) * p;
-      const r = Math.sin(t * Math.PI * 3) * 9 * (1 - t);
-      frames.push({
-        transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`,
-        opacity: 1 - 0.4 * Math.sin(t * Math.PI),
-        offset: t,
-      });
-    }
-    const flight = ghost.animate(frames, { duration: 1500, easing: "linear", fill: "forwards" });
-    // Animations pause while a window is hidden or minimised, so a timer makes sure
-    // the app still opens even if the flight never gets to finish.
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      ghost.remove();
-      done();
-    };
-    flight.onfinish = finish;
-    setTimeout(finish, 1900);
+    splash.hidden = true;
+    $("nav-scripts").focus({ preventScroll: true });
+    opts.onContinue();
   }
 
   return {
     ready() {
       isReady = true;
       cont.removeAttribute("aria-disabled");
-      $("splash-status").textContent = "";
+      $("splash-status").hidden = true;
       cont.focus();
     },
     failed(message: string) {
       const status = $("splash-status");
-      status.classList.add("error");
+      status.hidden = false;
+      status.className = "splash-status error";
       status.textContent = message;
     },
   };

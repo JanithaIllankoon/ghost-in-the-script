@@ -22,8 +22,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Keep in step with the desktop app's version.
-        versionCode = 10605
-        versionName = "1.6.0"
+        versionCode = 10700
+        versionName = "1.7.0"
     }
 
     signingConfigs {

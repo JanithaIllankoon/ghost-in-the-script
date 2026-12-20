@@ -119,12 +119,12 @@ fn place_prompter_first_run(app: &AppHandle) {
 }
 
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "Show the main window", true, None::<&str>)?;
-    let prompter = MenuItem::with_id(app, "prompter", "Show / hide the prompter", true, None::<&str>)?;
-    let play = MenuItem::with_id(app, "play", "Play / pause", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Show The Main Window", true, None::<&str>)?;
+    let prompter = MenuItem::with_id(app, "prompter", "Show / Hide The Prompter", true, None::<&str>)?;
+    let play = MenuItem::with_id(app, "play", "Play / Pause", true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
-    let through = MenuItem::with_id(app, "through-off", "Turn off click-through", true, None::<&str>)?;
-    let centre = MenuItem::with_id(app, "centre", "Move the prompter to the top centre", true, None::<&str>)?;
+    let through = MenuItem::with_id(app, "through-off", "Turn Off Click Through", true, None::<&str>)?;
+    let centre = MenuItem::with_id(app, "centre", "Move The Prompter To The Top Centre", true, None::<&str>)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Ghost In The Script", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &prompter, &play, &sep1, &through, &centre, &sep2, &quit])?;

@@ -1,4 +1,4 @@
-export const WELCOME_TITLE = "Welcome to Ghost In The Script";
+export const WELCOME_TITLE = "Your First Script";
 
 export const WELCOME_SCRIPT = `[WELCOME] Hi there, and welcome to Ghost In The Script.
 

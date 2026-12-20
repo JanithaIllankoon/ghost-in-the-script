@@ -18,7 +18,7 @@
 //!   {"t":"ping","id":11}
 //!
 //! PC -> phone
-//!   {"t":"welcome","pc":"DESKTOP-1","version":"1.6.0"}
+//!   {"t":"welcome","pc":"DESKTOP-1","version":"1.7.0"}
 //!   {"t":"denied","reason":"…"}                            then the connection closes
 //!   {"t":"status","s":{…PrompterStatus…, "rid":7}}         every 400 ms and after each change; `rid` is the
 //!                                                          id of the last command the prompter carried out

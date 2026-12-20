@@ -29,50 +29,50 @@ export function shortcutSections(s: Settings, problems: HotkeyProblem[], include
   const sections: ShortcutSection[] = [
     { title: "From Any App", note: "These work even while Panopto or another app is in front.", rows: global },
     {
-      title: "On the Prompter",
+      title: "On The Prompter",
       note: "Click the prompter first, so it's listening for keys.",
       rows: [
-        { keys: "Space", label: "Play / pause" },
-        { keys: "Up / Down", label: "Faster / slower" },
-        { keys: "PageUp / PageDown", label: "Back / forward one line" },
-        { keys: "Home", label: "Back to the start" },
-        { keys: "End", label: "Jump to the end" },
+        { keys: "Space", label: "Play / Pause" },
+        { keys: "Up / Down", label: "Faster / Slower" },
+        { keys: "PageUp / PageDown", label: "Back / Forward One Line" },
+        { keys: "Home", label: "Back To The Start" },
+        { keys: "End", label: "Jump To The End" },
         { keys: "Esc", label: "Stop" },
-        { keys: "M", label: "Switch scroll mode" },
-        { keys: "Ctrl+/", label: "Show this list" },
+        { keys: "M", label: "Switch Scroll Mode" },
+        { keys: "Ctrl+/", label: "Show This List" },
       ],
     },
     {
-      title: "Mouse on the Prompter",
+      title: "Mouse On The Prompter",
       rows: [
-        { keys: "Hover", label: "Shows the toolbar", isMouse: true },
-        { keys: "Drag the dotted handle", label: "Moves the prompter (or hold Alt and drag anywhere)", isMouse: true },
-        { keys: "Drag an edge", label: "Resizes it", isMouse: true },
-        { keys: "Mouse wheel", label: "Scrolls the script by hand", isMouse: true },
-        { keys: "Double-click a word", label: "Jumps there", isMouse: true },
+        { keys: "Hover", label: "Shows The Toolbar", isMouse: true },
+        { keys: "Drag The Dotted Handle", label: "Moves the prompter (or hold Alt and drag anywhere)", isMouse: true },
+        { keys: "Drag An Edge", label: "Resizes It", isMouse: true },
+        { keys: "Mouse Wheel", label: "Scrolls The Script By Hand", isMouse: true },
+        { keys: "Double-Click A Word", label: "Jumps There", isMouse: true },
       ],
     },
   ];
 
   if (include.editor) {
     sections.push({
-      title: "In the Script Editor",
+      title: "In The Script Editor",
       rows: [
         { keys: "Ctrl+B", label: "Bold" },
         { keys: "Ctrl+I", label: "Italic" },
         { keys: "Ctrl+U", label: "Underline" },
         { keys: "Ctrl+H", label: "Highlight" },
-        { keys: "Drop a file", label: "Imports a .txt, .md, .docx or .rtf script", isMouse: true },
-        { keys: "Ctrl+/", label: "Show this list" },
+        { keys: "Drop A File", label: "Imports a .txt, .md, .docx or .rtf script", isMouse: true },
+        { keys: "Ctrl+/", label: "Show This List" },
       ],
     });
   }
 
   sections.push({
-    title: "Tray Icon (The Ghost Near the Clock)",
+    title: "Tray Icon (The Ghost Near The Clock)",
     rows: [
-      { keys: "Click", label: "Opens the main window", isMouse: true },
-      { keys: "Right-click", label: "Play or pause, show or hide the prompter, turn off click-through, move the prompter to the top centre, quit", isMouse: true },
+      { keys: "Click", label: "Opens The Main Window", isMouse: true },
+      { keys: "Right-Click", label: "Play or pause, show or hide the prompter, turn off click-through, move the prompter to the top centre, quit", isMouse: true },
     ],
   });
   return sections;
@@ -83,7 +83,7 @@ export function renderKeys(row: ShortcutRow): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = "keys";
   if (!row.keys) {
-    wrap.textContent = "Not set";
+    wrap.textContent = "Not Set";
     wrap.classList.add("unset");
     return wrap;
   }

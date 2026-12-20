@@ -1,5 +1,3 @@
-import "@fontsource/fredoka/latin-600.css";
-
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -25,18 +23,18 @@ import {
 } from "../shared/types";
 
 const win = getCurrentWindow();
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- DOM ----------
-// Filled glyphs: they read at a glance on top of slides, where thin strokes get lost.
 const ICON = {
-  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
-  pause: '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"/></svg>',
-  rewind: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="3" height="14" rx="1"/><path d="M20 5v14L8.5 12z"/></svg>',
-  minus: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="3" rx="1.5"/></svg>',
-  plus: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="3" rx="1.5"/><rect x="10.5" y="5" width="3" height="14" rx="1.5"/></svg>',
-  prev: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M19 5.5v13L9 12z"/></svg>',
-  next: '<svg viewBox="0 0 24 24"><rect x="16.4" y="5" width="2.6" height="14" rx="1"/><path d="M5 5.5v13L15 12z"/></svg>',
-  wave: '<svg viewBox="0 0 24 24"><rect x="3" y="10" width="2.2" height="4" rx="1.1"/><rect x="7" y="7" width="2.2" height="10" rx="1.1"/><rect x="11" y="4" width="2.2" height="16" rx="1.1"/><rect x="15" y="8" width="2.2" height="8" rx="1.1"/><rect x="19" y="10.5" width="2.2" height="3" rx="1.1"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
+  rewind: '<svg viewBox="0 0 24 24"><path d="M5 5v14M19 5v14L8 12z"/></svg>',
+  minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg>',
+  wave: '<svg viewBox="0 0 24 24"><path d="M4 11v2M8 7v10M12 3v18M16 8v8M20 10v4"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" class="stroke"><path d="m6 9.5 6 6 6-6"/></svg>',
   chevL: '<svg viewBox="0 0 24 24" class="stroke"><path d="m14.5 6-6 6 6 6"/></svg>',
   chevR: '<svg viewBox="0 0 24 24" class="stroke"><path d="m9.5 6 6 6-6 6"/></svg>',
@@ -46,7 +44,7 @@ const ICON = {
   eye: '<svg viewBox="0 0 24 24" class="stroke"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   help: '<svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8M12 16.8h.01"/></svg>',
   clock: '<svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  close: '<svg viewBox="0 0 24 24"><path d="M6.3 4.2 12 9.9l5.7-5.7 2.1 2.1-5.7 5.7 5.7 5.7-2.1 2.1-5.7-5.7-5.7 5.7-2.1-2.1 5.7-5.7-5.7-5.7z"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>',
 };
 
 document.getElementById("app")!.innerHTML = `
@@ -55,12 +53,12 @@ document.getElementById("app")!.innerHTML = `
       <div id="content"></div>
       <div id="guide"><div class="line"></div><div class="band"></div><div class="arrow left"></div><div class="arrow right"></div></div>
     </div>
-    <div id="empty">No script yet.<br/>Write or import one in the Ghost In The Script window.</div>
+    <div id="empty">No Script Yet<br/>Write or import one in the Ghost In The Script window.</div>
     <div id="countdown"></div>
     <div id="progress"><div id="progress-bar"></div></div>
-    <div id="timer">${ICON.clock}<span id="timer-text"></span></div>
+    <div id="timer" class="line-icon">${ICON.clock}<span id="timer-text"></span></div>
     <div id="toast"></div>
-    <div id="ct-chip" hidden></div>
+    <div id="ct-chip" class="pill" hidden></div>
     <div id="tip" role="dialog" aria-labelledby="tip-count" hidden>
       <div class="tip-count" id="tip-count"></div>
       <div id="tip-body"></div>
@@ -69,9 +67,9 @@ document.getElementById("app")!.innerHTML = `
         <button id="tip-ok">Got It</button>
       </div>
     </div>
-    <div id="help" role="dialog" aria-modal="true" aria-label="Shortcuts and Gestures" hidden>
+    <div id="help" role="dialog" aria-modal="true" aria-label="Shortcuts And Gestures" hidden>
       <div class="help-card">
-        <div class="help-head"><h2>Shortcuts and Gestures</h2><button id="help-close" aria-label="Close" title="Close">${ICON.close}</button></div>
+        <div class="help-head"><h2>Shortcuts And Gestures</h2><button id="help-close" aria-label="Close" title="Close">${ICON.close}</button></div>
         <div class="help-body" id="help-body"></div>
       </div>
     </div>
@@ -93,7 +91,7 @@ document.getElementById("app")!.innerHTML = `
     <button class="side-arrow right" id="side-next" title="Forward one line" aria-label="Forward one line">${ICON.chevR}</button>
     <div id="toolbar" data-tauri-drag-region>
       <div class="tb-item" data-tauri-drag-region>
-        <button id="tb-play" class="round" title="Play or pause (Space)" aria-label="Play or pause">${ICON.play}</button>
+        <button id="tb-play" title="Play or pause (Space)" aria-label="Play or pause">${ICON.play}</button>
         <span class="tb-label" id="tb-play-label" data-tauri-drag-region>Play</span>
       </div>
       <span class="sep" data-tauri-drag-region></span>
@@ -116,7 +114,7 @@ document.getElementById("app")!.innerHTML = `
       </div>
       <span class="sep" data-tauri-drag-region></span>
       <div class="tb-item mode-item" data-tauri-drag-region>
-        <button id="tb-mode" class="select" title="Scroll mode (M)" aria-haspopup="menu" aria-expanded="false">${ICON.wave}<span id="tb-mode-text">Fixed Speed</span>${ICON.chevron}<span class="mic" id="tb-mic" title="Microphone"></span></button>
+        <button id="tb-mode" class="select" title="Scroll mode (M)" aria-haspopup="menu" aria-expanded="false">${ICON.wave}<span id="tb-mode-text">Fixed Speed</span>${ICON.chevron}</button><span class="mic pill" id="tb-mic" hidden></span>
         <span class="tb-label" data-tauri-drag-region>Scrolling Mode</span>
         <div id="mode-menu" role="menu" hidden>
           ${(["manual", "voice", "follow"] as ScrollMode[]).map((m) => `<button role="menuitemradio" data-mode="${m}">${MODE_LABELS[m]}</button>`).join("")}
@@ -145,7 +143,7 @@ document.getElementById("app")!.innerHTML = `
         <button id="tb-hide" title="Hide the prompter" aria-label="Hide the prompter">${ICON.close}</button>
         <span class="tb-label" data-tauri-drag-region>Close</span>
       </div>
-      <div id="drag-handle" data-tauri-drag-region title="Drag to move the prompter" aria-label="Drag to move the prompter"></div>
+      <div id="drag-handle" data-tauri-drag-region title="Drag to move the prompter" aria-label="Drag to move the prompter">${"<i></i>".repeat(12)}</div>
     </div>
     ${["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((d) => `<div class="grip-r ${d}" data-dir="${d}"></div>`).join("")}
   </div>`;
@@ -247,7 +245,7 @@ function applySettings() {
   r.setProperty("--read", String(s.readOpacity / 100));
   r.setProperty("--margin", `${s.marginX}%`);
   r.setProperty("--bg", hexToRgba(s.bgColor, s.bgOpacity / 100));
-  r.setProperty("--outline", `0 0 2px ${hexToRgba(s.outlineColor, 0.95)}, 0 0 6px ${hexToRgba(s.outlineColor, 0.7)}`);
+  r.setProperty("--outline", s.outlineColor);
 
   content.classList.toggle("upper", s.uppercase);
   content.classList.toggle("outline", s.textOutline);
@@ -275,7 +273,7 @@ function applySettings() {
   $("tb-hide").title = hideKeys ? `Hide the prompter (${showKeys(hideKeys)} brings it back)` : "Hide the prompter (Show Prompter in the main window brings it back)";
   const chip = $("ct-chip");
   chip.hidden = !s.clickThrough;
-  chip.textContent = ctKeys ? `Click-through on · ${ctKeys.replace(/\+/g, " + ")} turns it off` : "Click-through on · turn it off from the tray icon";
+  chip.textContent = ctKeys ? `Click Through · ${ctKeys}` : "Click Through · Tray Menu";
   $("tb-through").classList.toggle("active", s.clickThrough);
   $("tb-through").setAttribute("aria-checked", String(s.clickThrough));
   root.classList.toggle("click-through", s.clickThrough);
@@ -532,7 +530,7 @@ function frame(now: number) {
   const speaking = now - lastSpeechAt < settings.silenceHold;
 
   if (tween) {
-    const t = Math.min(1, (now - tween.start) / tween.dur);
+    const t = reducedMotion.matches ? 1 : Math.min(1, (now - tween.start) / tween.dur);
     const e = 1 - Math.pow(1 - t, 3);
     y = tween.from + (tween.to - tween.from) * e;
     if (t >= 1) tween = null;
@@ -565,7 +563,9 @@ function frame(now: number) {
   const micState = voice.running ? (speaking && voiceLevel > 0 ? "live" : "idle") : "";
   if (mic.dataset.state !== micState) {
     mic.dataset.state = micState;
-    mic.className = `mic ${micState}`;
+    mic.hidden = !micState;
+    mic.textContent = micState === "live" ? "Speaking" : "Listening";
+    mic.classList.toggle("good", micState === "live");
     mic.title = micState === "live" ? "Microphone: hearing you" : micState === "idle" ? "Microphone on, no speech right now" : "Microphone off (fixed speed mode)";
   }
 
@@ -889,7 +889,7 @@ const onScreen = (el: HTMLElement | null) => (el && el.getClientRects().length ?
 const TIPS: Tip[] = [
   {
     html: () =>
-      "<p><b>Drag the dotted handle</b> under the toolbar to move the prompter. <b>Drag any edge</b> to resize it.</p>" +
+      "<p><b>Drag the dotted handle</b> on the toolbar to move the prompter. <b>Drag any edge</b> to resize it.</p>" +
       "<p>Press <b>?</b> on the bar for every shortcut. Hold Alt and drag to move it from anywhere.</p>",
     target: () => onScreen($("drag-handle")),
     teach: true,
@@ -932,19 +932,16 @@ function maybeShowTip() {
   tipShowing = true;
   tipIndex = i;
   tipTarget = tip.target();
-  $("tip-count").textContent = `Tip ${i + 1} of ${TIPS.length}`;
+  $("tip-count").textContent = `Tip ${i + 1} Of ${TIPS.length}`;
   $("tip-body").innerHTML = tip.html();
   $("tip-settings").hidden = !tip.tab;
-  // With a Settings button, that's the blue one and Got It is plain.
-  $("tip-ok").classList.toggle("secondary", !!tip.tab);
   root.classList.toggle("teaching", !!tip.teach);
-  // The reading guide's arrows pulse together; anything else gets its own highlight.
   (tipTarget?.closest("#guide") ?? tipTarget)?.classList.add("tip-focus");
   $("tip").hidden = false;
   placeTip();
 }
 
-/** Puts the tip just under its target (or above, if there's no room), with its pointer at the target. */
+/** Keep the tip reachable even when the user resizes the overlay mid-tour. */
 function placeTip() {
   if (!tipShowing || !tipTarget) return;
   const tipEl = $("tip");
@@ -954,10 +951,8 @@ function placeTip() {
   const centre = r.left + r.width / 2;
   const left = Math.max(12, Math.min(innerWidth - w - 12, centre - w / 2));
   const below = r.bottom + 12 + h < innerHeight - 8;
-  tipEl.classList.toggle("above", !below);
   tipEl.style.left = `${left}px`;
-  tipEl.style.top = `${below ? r.bottom + 12 : r.top - 12 - h}px`;
-  tipEl.style.setProperty("--arrow-x", `${Math.max(16, Math.min(w - 16, centre - left))}px`);
+  tipEl.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, below ? r.bottom + 12 : r.top - 12 - h))}px`;
 }
 addEventListener("resize", placeTip);
 
@@ -971,7 +966,7 @@ function dismissTip() {
   patchSettings({ prompterTipsSeen: tipIndex + 1 });
   showToolbar();
   // The next tip follows shortly, unless the script has started.
-  setTimeout(maybeShowTip, 350);
+  setTimeout(maybeShowTip, reducedMotion.matches ? 0 : 350);
 }
 $("tip-settings").onclick = () => {
   const tab = TIPS[tipIndex]?.tab;
@@ -1069,6 +1064,8 @@ window.addEventListener("keydown", (ev) => {
     return;
   }
   if (!$("pair").hidden && k === "Escape") { ev.preventDefault(); closePair(); return; }
+  if (k === "Tab" && $("pair").hidden) showToolbar();
+  if (k === " " && ev.target instanceof HTMLButtonElement && ev.target.matches(":focus-visible")) return;
   if ((ev.ctrlKey && (k === "/" || ev.code === "Slash")) || k === "?") { ev.preventDefault(); openHelp(); return; }
   if (k === " ") { ev.preventDefault(); if (tipShowing) dismissTip(); togglePlay(); }
   else if (k === "ArrowUp" || k === "+" || k === "=") changeSpeed(+1);

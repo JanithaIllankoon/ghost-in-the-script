@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package app.ghostprompter.remote
 
 import android.content.ClipData
@@ -8,121 +6,48 @@ import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.Icons.AutoMirrored
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CenterFocusStrong
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.VerticalAlignTop
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Subject
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-
-private val MODES = listOf(
-    "manual" to "Fixed",
-    "voice" to "Voice",
-    "follow" to "Follow",
-)
 
 private val LocalCooldown = compositionLocalOf { 0f }
 
@@ -134,537 +59,309 @@ fun RemoteApp(vm: RemoteViewModel, onScan: () -> Unit) {
     val fine by vm.fineSteps.collectAsStateWithLifecycle()
     val ping by vm.pingStats.collectAsStateWithLifecycle()
     var showLog by rememberSaveable { mutableStateOf(false) }
+    var welcome by rememberSaveable { mutableStateOf(true) }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) {
-        val m = message ?: return@LaunchedEffect
-        vm.clearMessage()
-        snackbar.showSnackbar(m)
+        message?.let {
+            snackbar.showSnackbar(it)
+            vm.clearMessage()
+        }
     }
-
-    // Start screen: shown on every launch, even when the PC connects straight away.
-    var splash by rememberSaveable { mutableIntStateOf(SPLASH_SHOWING) }
-    LaunchedEffect(Unit) { if (splash == SPLASH_LEAVING) splash = SPLASH_DONE }
-    var splashReady by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        // A short moment for the saved PC to connect before Continue lights up.
-        delay(900)
-        withTimeoutOrNull(2100) { vm.conn.first { it !is Conn.Connecting } }
-        splashReady = true
-    }
-    var splashLogo by remember { mutableStateOf<Rect?>(null) }
-    var creditLogo by remember { mutableStateOf<Rect?>(null) }
-    var starPop by remember { mutableIntStateOf(0) }
     val uri = LocalUriHandler.current
-    val openGithub: () -> Unit = {
+    val star: () -> Unit = {
         try {
             uri.openUri(REPO_URL)
         } catch (_: Exception) {
             vm.showMessage("Couldn't open GitHub. The project is at $REPO_URL")
         }
     }
-    val context = LocalContext.current
-    val land: () -> Unit = {
-        splash = SPLASH_DONE
-        starPop += 1
-    }
-
-    Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            snackbarHost = {
-                SnackbarHost(snackbar) { data ->
-                    Snackbar { Text(data.visuals.message, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.background,
-        ) { pad ->
-            Column(Modifier.fillMaxSize().padding(pad), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    if (showLog) {
-                        BackHandler { showLog = false }
-                        LatencyScreen(vm, onBack = { showLog = false })
-                    } else when (val c = conn) {
-                        is Conn.Connected -> RemoteScreen(c.name, status, fine, ping, vm, onScan, onLog = { showLog = true })
-                        else -> ConnectScreen(c, vm.pairedName, onScan, vm::retry, vm::forget, onLog = { showLog = true })
-                    }
-                }
-                if (!showLog) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    CreditBadge(
-                        logoVisible = splash == SPLASH_DONE,
-                        pop = starPop,
-                        onLogo = { creditLogo = it },
-                        onStar = openGithub,
-                    )
-                }
+    Scaffold(snackbarHost = {
+        SnackbarHost(snackbar) { data ->
+            Snackbar(shape = RectangleShape, containerColor = Ink, contentColor = Color.White) {
+                Text(data.visuals.message)
             }
         }
-        if (splash != SPLASH_DONE) {
-            Splash(
-                status = splashStatus(conn, splashReady),
-                ready = splashReady,
-                leaving = splash == SPLASH_LEAVING,
-                onLogo = { splashLogo = it },
-                onStar = openGithub,
-                onContinue = {
-                    if (animationsOff(context) || splashLogo == null || creditLogo == null) {
-                        land()
-                    } else {
-                        splash = SPLASH_LEAVING
-                    }
-                },
-            )
-        }
-        val from = splashLogo
-        val to = creditLogo
-        if (splash == SPLASH_LEAVING && from != null && to != null) {
-            GhostFlight(from, to, onLanded = land)
+    }) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            val current = conn
+            when {
+                welcome -> Splash(current, star) { welcome = false }
+                showLog -> {
+                    BackHandler { showLog = false }
+                    LatencyScreen(vm) { showLog = false }
+                }
+                current is Conn.Connected -> RemoteScreen(current.name, status, fine, ping, vm, onScan, star) { showLog = true }
+                else -> ConnectScreen(current, vm.pairedName, onScan, vm::retry, vm::forget, star) { showLog = true }
+            }
         }
     }
 }
-
-private const val SPLASH_SHOWING = 0
-private const val SPLASH_LEAVING = 1
-private const val SPLASH_DONE = 2
-
-private fun splashStatus(conn: Conn, ready: Boolean): String = when (conn) {
-    is Conn.Connecting -> if (ready) "Still connecting to ${conn.name}…" else "Connecting to ${conn.name}…"
-    is Conn.Connected -> "Connected to ${conn.name}"
-    is Conn.Problem -> if (ready) "Couldn't reach ${conn.name} yet" else "Connecting to ${conn.name}…"
-    else -> if (ready) "" else "Getting ready…"
-}
-
-/** Animations are turned off in the phone's developer or accessibility settings. */
-private fun animationsOff(context: Context): Boolean =
-    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-
-// ---------- Not connected ----------
 
 @Composable
-private fun ConnectScreen(
-    conn: Conn,
-    pairedName: String?,
-    onScan: () -> Unit,
-    onRetry: () -> Unit,
-    onForget: () -> Unit,
-    onLog: () -> Unit,
-) {
-    Column(
-        Modifier
-            .widthIn(max = 520.dp)
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ghost),
-            contentDescription = null,
-            modifier = Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)),
-        )
+private fun Header(onLog: () -> Unit, onMenu: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.ghost), null, Modifier.size(44.dp))
+        Spacer(Modifier.width(12.dp))
+        Text("Ghost Remote", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        Action("Latency Log", onLog, icon = Icons.Outlined.Timeline, iconOnly = true)
+        Spacer(Modifier.width(8.dp))
+        Action("More Options", onMenu, icon = Icons.Outlined.MoreVert, iconOnly = true)
+    }
+}
+
+@Composable
+private fun Options(onDismiss: () -> Unit, onStar: () -> Unit, onScan: (() -> Unit)? = null, onForget: (() -> Unit)? = null) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.background(Color.White).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ghost Remote", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Action("Close", onDismiss, icon = Icons.Outlined.Close, iconOnly = true)
+            }
+            Text("Made by $AUTHOR", color = Muted)
+            Spacer(Modifier.height(16.dp))
+            if (onScan != null) Action("Pair Another PC", { onDismiss(); onScan() })
+            if (onForget != null) Action("Forget This PC", { onDismiss(); onForget() })
+            Action("Star On GitHub", onStar, icon = Icons.Outlined.StarOutline)
+        }
+    }
+}
+
+@Composable
+private fun ConnectScreen(conn: Conn, pairedName: String?, onScan: () -> Unit, onRetry: () -> Unit, onForget: () -> Unit, onStar: () -> Unit, onLog: () -> Unit) {
+    var menu by rememberSaveable { mutableStateOf(false) }
+    if (menu) Options({ menu = false }, onStar)
+    Column(Modifier.widthIn(max = 520.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Header(onLog) { menu = true }
+        Spacer(Modifier.height(40.dp))
+        Text("Connect Your PC", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(16.dp))
-        Text("Ghost Remote", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(28.dp))
-
-        Panel {
-            when (conn) {
-                is Conn.Connecting -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                    Spacer(Modifier.height(14.dp))
-                    CenteredMessage("Connecting to ${conn.name}…")
-                }
-                is Conn.Problem -> {
-                    CenteredMessage(conn.message)
-                    if (conn.retrying) {
-                        Spacer(Modifier.height(10.dp))
-                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                            CenteredMessage("Retrying…")
-                        }
-                    }
-                }
-                else -> {
-                    Text("Connect Your PC", style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(8.dp))
-                    Step(1, "On your PC, open Settings > Remote.")
-                    Step(2, "Enable Phone Remote.")
-                    Step(3, "Scan the QR code.")
-                    Spacer(Modifier.height(6.dp))
-                    Instruction("Use the same Wi-Fi on both devices.")
-                }
-            }
+        ConnectionState(conn)
+        Spacer(Modifier.height(32.dp))
+        if (conn is Conn.Problem) {
+            Text(conn.message)
+            Spacer(Modifier.height(24.dp))
         }
-
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onScan, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)) {
-            Icon(Icons.Rounded.QrCodeScanner, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text("Scan QR Code", style = MaterialTheme.typography.titleMedium)
+        val steps = listOf(
+            "Connect your phone and PC to the same Wi-Fi.",
+            "On your PC, open Settings, then Remote.",
+            "Enable Phone Remote to show the QR code.",
+            "Scan the code with this phone.",
+        )
+        steps.forEachIndexed { index, text ->
+            val last = index == steps.lastIndex
+            Text(text, Modifier.fillMaxWidth().drawBehind {
+                val y = 12.dp.toPx()
+                drawLine(Blue, Offset(6.dp.toPx(), if (index == 0) y else 0f),
+                    Offset(6.dp.toPx(), if (last) y else size.height), 2.dp.toPx())
+                drawRect(if (last) Blue else Ink, Offset(0f, 6.dp.toPx()), Size(12.dp.toPx(), 12.dp.toPx()))
+            }.padding(start = 28.dp, bottom = 24.dp), style = MaterialTheme.typography.bodyLarge)
         }
-        if (conn is Conn.Problem && pairedName != null) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Rounded.Refresh, contentDescription = null)
-                Spacer(Modifier.width(10.dp))
-                Text("Try Again")
-            }
-        }
+        Spacer(Modifier.weight(1f))
+        Action("Scan QR Code", onScan, primary = true, icon = Icons.Outlined.QrCodeScanner)
         if (pairedName != null && conn !is Conn.NotPaired) {
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onForget) { Text("Forget $pairedName") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (conn is Conn.Problem) Action("Try Again", onRetry, Modifier.weight(1f))
+                Action("Forget PC", onForget, Modifier.weight(1f))
+            }
         }
-        TextButton(onClick = onLog) { Text("Latency Log") }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
 @Composable
-private fun Step(n: Int, text: String) {
-    Instruction("$n. $text")
-}
-
-@Composable
-private fun Instruction(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Start,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-    )
-}
-
-// ---------- Connected ----------
-
-@Composable
-private fun RemoteScreen(
-    pcName: String,
-    s: PrompterStatus,
-    fine: Boolean,
-    ping: Stats?,
-    vm: RemoteViewModel,
-    onScan: () -> Unit,
-    onLog: () -> Unit,
-) {
+private fun RemoteScreen(pcName: String, s: PrompterStatus, fine: Boolean, ping: Stats?, vm: RemoteViewModel, onScan: () -> Unit, onStar: () -> Unit, onLog: () -> Unit) {
     val until by vm.cooldownUntil.collectAsStateWithLifecycle()
     var remaining by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
     LaunchedEffect(until) {
+        if (Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) {
+            remaining = 1f
+            delay((until - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+            remaining = 0f
+            return@LaunchedEffect
+        }
         do {
             remaining = ((until - SystemClock.elapsedRealtime()).toFloat() / CONTROL_COOLDOWN_MS).coerceIn(0f, 1f)
             if (remaining > 0f) withFrameNanos { }
         } while (remaining > 0f)
     }
-    CompositionLocalProvider(LocalCooldown provides remaining) {
-        RemoteControls(pcName, s, fine, ping, vm, onScan, onLog)
-    }
-}
-
-@Composable
-private fun RemoteControls(
-    pcName: String,
-    s: PrompterStatus,
-    fine: Boolean,
-    ping: Stats?,
-    vm: RemoteViewModel,
-    onScan: () -> Unit,
-    onLog: () -> Unit,
-) {
-    var positionTab by rememberSaveable { mutableStateOf(false) }
+    var position by rememberSaveable { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
+    if (menu) Options({ menu = false }, onStar, onScan, vm::forget)
     val readScroll = rememberScrollState()
     val positionScroll = rememberScrollState()
-    Column(
-        Modifier
-            .widthIn(max = 560.dp)
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-    ) {
-        Spacer(Modifier.height(16.dp))
-        Header(pcName, ping, onScan, vm::forget, onLog)
-        Spacer(Modifier.height(20.dp))
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            listOf(false to "Read", true to "Position").forEach { (position, title) ->
-                val selected = positionTab == position
-                Surface(
-                    onClick = { positionTab = position },
-                    selected = selected,
-                    shape = RoundedCornerShape(15.dp),
-                    color = if (selected) Ink else Color.Transparent,
-                    contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (position) Icons.Rounded.CenterFocusStrong else Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(title, style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+    Column(Modifier.widthIn(max = 560.dp).fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(if (position) positionScroll else readScroll).padding(horizontal = 20.dp)) {
+            Header(onLog) { menu = true }
+            Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Pill("Connected", Good)
+                Spacer(Modifier.width(12.dp))
+                Text(pcName + (ping?.let { " · ${it.last} ms" } ?: ""), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Muted)
             }
+            Spacer(Modifier.height(20.dp))
+            CompositionLocalProvider(LocalCooldown provides remaining) {
+                if (position) WindowControls(s.clickThrough, fine, vm) else ReadingControls(s, vm)
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Column(
-            Modifier.weight(1f).verticalScroll(if (positionTab) positionScroll else readScroll).padding(top = 18.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (positionTab) {
-                WindowPanel(fine, vm)
-                Panel {
-                    ToggleRow("Click-Through", s.clickThrough, vm::setClickThrough)
+        Row(Modifier.fillMaxWidth()) {
+            listOf("Read", "Position").forEachIndexed { i, title ->
+                val selected = position == (i == 1)
+                val tint = if (selected) Blue else Muted
+                Column(
+                    Modifier.weight(1f).height(64.dp).background(if (selected) Wash else Control)
+                        .drawBehind { if (selected) drawRect(Blue, size = Size(size.width, 3.dp.toPx())) }
+                        .focusOutline().selectable(selected, role = Role.Tab) { position = i == 1 },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(if (i == 1) Icons.Outlined.CenterFocusStrong else Icons.AutoMirrored.Outlined.Subject, null, tint = tint)
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = tint)
                 }
-            } else {
-                PlaybackPanel(s, vm)
-                SpeedPanel(s, vm)
-                ModePanel(s, vm)
             }
         }
     }
 }
 
 @Composable
-private fun Header(pcName: String, ping: Stats?, onScan: () -> Unit, onForget: () -> Unit, onLog: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
+private fun ReadingControls(s: PrompterStatus, vm: RemoteViewModel) {
+    val running = s.playing || s.counting > 0
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            painter = painterResource(R.drawable.ghost),
-            contentDescription = null,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Ghost Remote", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(3.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(GoGreen))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "$pcName · ${ping?.let { "${it.last} ms" } ?: "Connected"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        Text("Playback", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+        when {
+            s.counting > 0 -> Pill("Start In ${s.counting}", Waiting)
+            s.playing -> Pill("Scrolling", Good)
+            else -> Pill("Paused", Muted)
         }
-        Box {
-            IconButton(onClick = { menu = true }, modifier = Modifier.background(Color.White, CircleShape)) { Icon(Icons.Rounded.MoreVert, contentDescription = "More") }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("Latency Log") }, onClick = { menu = false; onLog() })
-                DropdownMenuItem(text = { Text("Pair a Different PC") }, onClick = { menu = false; onScan() })
-                DropdownMenuItem(text = { Text("Forget This PC") }, onClick = { menu = false; onForget() })
-            }
+    }
+    if (!s.visible) {
+        Spacer(Modifier.height(8.dp))
+        Pill("Hidden On PC", Waiting)
+    }
+    Spacer(Modifier.height(16.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(clock(s.elapsed), style = MaterialTheme.typography.displaySmall, color = Blue)
+        if (s.remaining >= 0) {
+            Spacer(Modifier.width(12.dp))
+            Text("/ ${clock(s.elapsed + s.remaining)} · ${(s.progress * 100).roundToInt()}%", style = MaterialTheme.typography.titleMedium, color = Muted)
+        }
+    }
+    ControlSlider("Scroll Position", s.progress, 0f..1f, 120, vm::seek)
+    Action(if (running) "Pause" else "Play", vm::playPause, primary = true, icon = if (running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow)
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action("Back", vm::backLine, Modifier.weight(1f), icon = Icons.Outlined.KeyboardArrowUp)
+        Action("Next", vm::forwardLine, Modifier.weight(1f), icon = Icons.Outlined.KeyboardArrowDown)
+    }
+    Spacer(Modifier.height(8.dp))
+    Action("Stop And Rewind", vm::stop, icon = Icons.Outlined.SkipPrevious)
+    Spacer(Modifier.height(32.dp))
+    var pace by remember { mutableStateOf<Int?>(null) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Reading Pace", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        Text("${pace ?: s.speed}", style = MaterialTheme.typography.headlineMedium, color = Blue)
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Action("Slower", { vm.adjustSpeed(-1) }, icon = Icons.Outlined.Remove, iconOnly = true)
+        Box(Modifier.weight(1f)) {
+            ControlSlider("Speed", s.speed.toFloat(), 1f..100f, 80, { vm.setSpeed(it.roundToInt()) }) { pace = it?.roundToInt() }
+        }
+        Action("Faster", { vm.adjustSpeed(1) }, icon = Icons.Outlined.Add, iconOnly = true)
+    }
+    Spacer(Modifier.height(32.dp))
+    Text("Scroll Mode", style = MaterialTheme.typography.titleLarge)
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("manual" to "Fixed", "voice" to "Voice", "follow" to "Follow").forEach { (mode, title) ->
+            Action(title, { vm.setMode(mode) }, Modifier.weight(1f), selected = s.mode == mode)
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlaybackPanel(s: PrompterStatus, vm: RemoteViewModel) {
-    Panel(color = SoftBlue) {
-        val state = when {
-            s.counting > 0 -> "Starting in ${s.counting}"
-            s.playing -> "Scrolling"
-            else -> "Paused"
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Playback", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Surface(color = Color.White, shape = CircleShape) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(6.dp).background(if (s.playing) GoGreen else MaterialTheme.colorScheme.tertiary, CircleShape))
-                    Spacer(Modifier.width(6.dp))
-                    Text(state, style = MaterialTheme.typography.labelMedium)
-                }
+private fun ControlSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, interval: Long, send: (Float) -> Unit, preview: (Float?) -> Unit = {}) {
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    var lastSent by remember { mutableLongStateOf(0L) }
+    val shown = dragging ?: value
+    val enabled = LocalCooldown.current == 0f
+    Slider(
+        enabled = enabled,
+        value = shown,
+        valueRange = range,
+        onValueChange = {
+            dragging = it
+            preview(it)
+            val now = SystemClock.uptimeMillis()
+            if (now - lastSent > interval) {
+                lastSent = now
+                send(it)
             }
-        }
-        Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(clock(s.elapsed), style = MaterialTheme.typography.displaySmall, modifier = Modifier.alignByBaseline())
-            if (s.remaining >= 0) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "/ ${clock(s.elapsed + s.remaining)} · ${(s.progress * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alignByBaseline(),
-                )
+        },
+        onValueChangeFinished = {
+            dragging?.let(send)
+            dragging = null
+            preview(null)
+        },
+        thumb = { Box(Modifier.size(16.dp, 24.dp).background(if (enabled) Ink else Muted)) },
+        track = {
+            val fraction = ((shown - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+            Box(Modifier.fillMaxWidth().height(6.dp).background(Control)) {
+                Box(Modifier.fillMaxWidth(fraction).height(6.dp).background(if (enabled) Blue else Muted))
             }
-        }
-        if (!s.visible) {
-            Text("Hidden on PC", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center)
-        }
-
-        // Scroll position: drag to jump anywhere in the script.
-        var dragging by remember { mutableStateOf<Float?>(null) }
-        var lastSent by remember { mutableLongStateOf(0L) }
-        Slider(
-            colors = controlSliderColors(),
-            enabled = LocalCooldown.current == 0f,
-            value = dragging ?: s.progress,
-            onValueChange = { v ->
-                dragging = v
-                val now = SystemClock.uptimeMillis()
-                if (now - lastSent > 120) {
-                    lastSent = now
-                    vm.seek(v)
-                }
-            },
-            onValueChangeFinished = {
-                dragging?.let { vm.seek(it) }
-                dragging = null
-            },
-            modifier = Modifier.semantics { contentDescription = "Scroll position" },
-        )
-
-        Spacer(Modifier.height(4.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                BigIcon(Icons.Rounded.KeyboardArrowUp, "Back one line", onClick = vm::backLine)
-                Text("Back", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
-            }
-            val playing = s.playing || s.counting > 0
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Surface(
-                    onClick = vm::playPause,
-                    enabled = LocalCooldown.current == 0f,
-                    shape = CircleShape,
-                    color = Ink,
-                    contentColor = Color.White,
-                    modifier = Modifier.size(88.dp).cooldownBorder(),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (playing) "Pause" else "Play",
-                            modifier = Modifier.size(52.dp),
-                        )
-                    }
-                }
-                Text(if (playing) "Pause" else "Play", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                BigIcon(Icons.Rounded.KeyboardArrowDown, "Forward one line", onClick = vm::forwardLine)
-                Text("Next", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = vm::stop, enabled = LocalCooldown.current == 0f, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFFCAD5F0)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            CooldownIndicator()
-            Icon(Icons.Rounded.Stop, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Stop & Rewind")
-        }
-    }
+        },
+        modifier = Modifier.fillMaxWidth().focusOutline().semantics { contentDescription = label },
+    )
 }
 
-@Composable
-private fun SpeedPanel(s: PrompterStatus, vm: RemoteViewModel) {
-    Panel {
-        var dragging by remember { mutableStateOf<Float?>(null) }
-        var lastSent by remember { mutableLongStateOf(0L) }
-        val shown = dragging?.roundToInt() ?: s.speed
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Reading Pace", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text("$shown", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CooldownIcon(Icons.Rounded.Remove, "Slower") { vm.adjustSpeed(-1) }
-            Slider(
-                colors = controlSliderColors(),
-                enabled = LocalCooldown.current == 0f,
-                value = dragging ?: s.speed.toFloat(),
-                onValueChange = { v ->
-                    dragging = v
-                    val now = SystemClock.uptimeMillis()
-                    if (now - lastSent > 80) {
-                        lastSent = now
-                        vm.setSpeed(v.roundToInt())
-                    }
-                },
-                onValueChangeFinished = {
-                    dragging?.let { vm.setSpeed(it.roundToInt()) }
-                    dragging = null
-                },
-                valueRange = 1f..100f,
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { contentDescription = "Speed" },
-            )
-            CooldownIcon(Icons.Rounded.Add, "Faster") { vm.adjustSpeed(1) }
-        }
-    }
-}
-
-@Composable
-private fun ModePanel(s: PrompterStatus, vm: RemoteViewModel) {
-    Panel {
-        Text("Scroll Mode", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(10.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            MODES.forEachIndexed { i, (id, label) ->
-                SegmentedButton(
-                    enabled = LocalCooldown.current == 0f,
-                    selected = s.mode == id,
-                    onClick = { vm.setMode(id) },
-                    shape = SegmentedButtonDefaults.itemShape(i, MODES.size),
-                    colors = SegmentedButtonDefaults.colors(activeContainerColor = Ink, activeContentColor = Color.White, inactiveContainerColor = Color.White),
-                    label = { Text(label, fontWeight = FontWeight.Bold) },
-                )
-            }
-        }
-    }
-}
-
-// Left and right are the PC screen's left and right, so these arrows mustn't flip in right-to-left languages.
+// Left and right refer to the physical PC display, including in right-to-left locales.
 @Suppress("DEPRECATION")
 @Composable
-private fun WindowPanel(fine: Boolean, vm: RemoteViewModel) {
+private fun WindowControls(clickThrough: Boolean, fine: Boolean, vm: RemoteViewModel) {
     val move = if (fine) 4 else 24
     val grow = if (fine) 8 else 40
-    Panel {
-        Text("Prompter Position", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(18.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(SoftBlue).padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CooldownIcon(Icons.Rounded.KeyboardArrowUp, "Move up", big = true) { vm.move(0, -move) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CooldownIcon(Icons.Rounded.KeyboardArrowLeft, "Move left", big = true) { vm.move(-move, 0) }
-                Spacer(Modifier.width(12.dp))
-                CooldownIcon(Icons.Rounded.VerticalAlignTop, "Move to the top centre of the screen", big = true, onClick = vm::centre)
-                Spacer(Modifier.width(12.dp))
-                CooldownIcon(Icons.Rounded.KeyboardArrowRight, "Move right", big = true) { vm.move(move, 0) }
-            }
-            CooldownIcon(Icons.Rounded.KeyboardArrowDown, "Move down", big = true) { vm.move(0, move) }
+    Text("Prompter Position", style = MaterialTheme.typography.headlineMedium)
+    Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action("Move Up", { vm.move(0, -move) }, icon = Icons.Outlined.KeyboardArrowUp, iconOnly = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Action("Move Left", { vm.move(-move, 0) }, icon = Icons.Outlined.KeyboardArrowLeft, iconOnly = true)
+            Action("Top Centre", vm::centre, icon = Icons.Outlined.VerticalAlignTop, iconOnly = true)
+            Action("Move Right", { vm.move(move, 0) }, icon = Icons.Outlined.KeyboardArrowRight, iconOnly = true)
         }
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = vm::middle, enabled = LocalCooldown.current == 0f, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            CooldownIndicator()
-            Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Reset to Screen Centre")
-        }
-
-        HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        Text("Window Size", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(6.dp))
-        SizeRow("Width", { vm.resize(-grow, 0) }, { vm.resize(grow, 0) })
-        SizeRow("Height", { vm.resize(0, -grow) }, { vm.resize(0, grow) })
-
-        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        ToggleRow("Fine Adjustment", fine, vm::setFineSteps)
+        Action("Move Down", { vm.move(0, move) }, icon = Icons.Outlined.KeyboardArrowDown, iconOnly = true)
     }
+    Spacer(Modifier.height(16.dp))
+    Action("Reset To Screen Centre", vm::middle, primary = true, icon = Icons.Outlined.CenterFocusStrong)
+    Spacer(Modifier.height(32.dp))
+    Text("Window Size", style = MaterialTheme.typography.titleLarge)
+    Spacer(Modifier.height(12.dp))
+    SizeRow("Width", { vm.resize(-grow, 0) }, { vm.resize(grow, 0) })
+    SizeRow("Height", { vm.resize(0, -grow) }, { vm.resize(0, grow) })
+    Spacer(Modifier.height(24.dp))
+    ToggleRow("Fine Adjustment", fine, vm::setFineSteps)
+    ToggleRow("Click Through", clickThrough, vm::setClickThrough)
 }
 
 @Composable
 private fun SizeRow(label: String, smaller: () -> Unit, bigger: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        CooldownIcon(Icons.Rounded.Remove, "Make it ${if (label == "Width") "narrower" else "shorter"}", onClick = smaller)
-        Spacer(Modifier.width(16.dp))
-        CooldownIcon(Icons.Rounded.Add, "Make it ${if (label == "Width") "wider" else "taller"}", onClick = bigger)
+    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Action("Decrease $label", smaller, icon = Icons.Outlined.Remove, iconOnly = true)
+        Spacer(Modifier.width(8.dp))
+        Action("Increase $label", bigger, icon = Icons.Outlined.Add, iconOnly = true)
     }
 }
 
-// ---------- Latency log ----------
+@Composable
+private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Action(if (checked) "On" else "Off", { onChange(!checked) }, Modifier.width(104.dp), selected = checked)
+    }
+}
 
 @Composable
 private fun LatencyScreen(vm: RemoteViewModel, onBack: () -> Unit) {
@@ -673,87 +370,114 @@ private fun LatencyScreen(vm: RemoteViewModel, onBack: () -> Unit) {
     val cmds by vm.cmdStats.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val time = remember { SimpleDateFormat("HH:mm:ss.SSS", Locale.US) }
-    LazyColumn(
-        Modifier.widthIn(max = 560.dp).fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    LazyColumn(Modifier.widthIn(max = 560.dp).fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
-                Text("Latency Log", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Action("Back", onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack, iconOnly = true)
+                Spacer(Modifier.width(16.dp))
+                Text("Latency Log", style = MaterialTheme.typography.headlineMedium)
             }
-        }
-        item {
-            Panel {
-                StatsRow("Network Ping", ping)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                StatsRow("Controls", cmds)
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = {
-                        val text = logText(log, ping, cmds, time)
-                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("Ghost Remote latency log", text))
-                        vm.showMessage("Log copied")
-                    }, enabled = log.isNotEmpty()) { Text("Copy Log") }
-                    TextButton(onClick = vm::clearLog, enabled = log.isNotEmpty() || ping != null) { Text("Clear") }
-                }
+            StatsRow("Network Ping", ping)
+            StatsRow("Controls", cmds)
+            Spacer(Modifier.height(32.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Action("Copy Log", {
+                    val text = logText(log, ping, cmds, time)
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Ghost Remote latency log", text))
+                    vm.showMessage("Log copied")
+                }, Modifier.weight(1f), primary = true, enabled = log.isNotEmpty())
+                Action("Clear", vm::clearLog, Modifier.weight(1f), enabled = log.isNotEmpty() || ping != null)
             }
-        }
-        if (log.isEmpty()) {
-            item {
-                CenteredMessage("No activity yet.")
-            }
+            Spacer(Modifier.height(32.dp))
+            if (log.isEmpty()) Text("No activity yet.", color = Muted)
         }
         items(log) { e ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    time.format(Date(e.at)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(92.dp),
-                )
-                Text(e.what, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                val ms = e.ms
-                Text(
-                    if (ms != null) "$ms ms" else if (e.failed) "failed" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = when {
-                        e.failed -> MaterialTheme.colorScheme.error
-                        ms == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                        ms < 60 -> GoGreen
-                        ms < 150 -> MaterialTheme.colorScheme.onSurface
-                        else -> MaterialTheme.colorScheme.tertiary
-                    },
-                )
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(time.format(Date(e.at)), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = Muted)
+                Text(e.what, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                if (e.failed) Pill("Failed", MaterialTheme.colorScheme.error)
+                else if (e.ms != null) Text("${e.ms} ms", style = MaterialTheme.typography.titleSmall)
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }
 
 @Composable
 private fun StatsRow(title: String, st: Stats?) {
-    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.height(32.dp))
+    Text(title, style = MaterialTheme.typography.titleLarge)
+    Spacer(Modifier.height(8.dp))
     if (st == null) {
-        CenteredMessage("No measurements yet.")
+        Text("No measurements yet.", color = Muted)
         return
     }
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Figure("Last", st.last)
-        Figure("Average", st.avg)
-        Figure("Best", st.min)
-        Figure("95%", st.p95)
-        Figure("Worst", st.max)
+    Row {
+        listOf("Last" to st.last, "Average" to st.avg, "Best" to st.min, "95%" to st.p95, "Worst" to st.max).forEach { (label, ms) ->
+            Column(Modifier.weight(1f)) {
+                Text("$ms", style = MaterialTheme.typography.titleMedium, color = Blue)
+                Text("$label ms", style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+        }
     }
 }
 
 @Composable
-private fun Figure(label: String, ms: Long) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$ms", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text("$label ms", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Modifier.focusOutline(): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    return onFocusChanged { focused = it.isFocused }
+        .then(if (focused) Modifier.border(2.dp, Ink) else Modifier)
+}
+
+@Composable
+fun Action(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    icon: ImageVector? = null,
+    iconOnly: Boolean = false,
+    selected: Boolean? = null,
+    enabled: Boolean = true,
+) {
+    val remaining = LocalCooldown.current
+    val active = enabled && remaining == 0f
+    val fill = when {
+        !active -> Control
+        primary || selected == true -> Blue
+        else -> Control
+    }
+    val tint = when {
+        !active -> Muted
+        primary || selected == true -> Color.White
+        else -> Ink
+    }
+    val control = if (selected == null) Modifier.clickable(enabled = active, role = Role.Button, onClick = onClick)
+        else Modifier.selectable(selected, enabled = active, role = Role.RadioButton, onClick = onClick)
+    Row(
+        modifier.then(if (iconOnly) Modifier.width(48.dp) else Modifier.fillMaxWidth())
+            .height(48.dp).background(fill).drawBehind {
+                if (remaining > 0f) drawRect(Muted, Offset(0f, size.height - 3.dp.toPx()), Size(size.width * remaining, 3.dp.toPx()))
+            }.focusOutline().then(control),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, if (iconOnly) label else null, Modifier.size(22.dp), tint = tint)
+        if (!iconOnly) {
+            if (icon != null) Spacer(Modifier.width(8.dp))
+            Text(label, color = tint, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+fun Pill(label: String, fill: Color) {
+    Row(Modifier.width(128.dp).height(32.dp).background(fill, CircleShape),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Box(Modifier.size(7.dp).background(Color.White, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1)
     }
 }
 
@@ -769,102 +493,6 @@ private fun logText(log: List<LogEntry>, ping: Stats?, cmds: Stats?, time: Simpl
     for (e in log.reversed()) {
         val result = e.ms?.let { "$it ms" } ?: if (e.failed) "failed" else ""
         appendLine("${time.format(Date(e.at))}  ${e.what}  $result".trimEnd())
-    }
-}
-
-// ---------- Building blocks ----------
-
-@Composable
-private fun Panel(color: Color = MaterialTheme.colorScheme.surface, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = color),
-        border = BorderStroke(1.dp, if (color == SoftBlue) Color(0xFFDDE5FC) else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp), content = content)
-    }
-}
-
-@Composable
-private fun CenteredMessage(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-    )
-}
-
-@Composable
-private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-        }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = LocalCooldown.current == 0f)
-    }
-}
-
-@Composable
-private fun controlSliderColors() = SliderDefaults.colors(
-    thumbColor = Ink,
-    activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = Color(0xFF7888A3),
-    disabledThumbColor = Ink,
-    disabledActiveTrackColor = Color(0xFF526789),
-    disabledInactiveTrackColor = Color(0xFF7888A3),
-)
-
-@Composable
-private fun BigIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
-    CooldownIcon(icon, label, big = true, onClick = onClick)
-}
-
-@Composable
-private fun CooldownIcon(icon: ImageVector, label: String, big: Boolean = false, onClick: () -> Unit) {
-    FilledTonalIconButton(
-        onClick = onClick,
-        enabled = LocalCooldown.current == 0f,
-        colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = Ink,
-            contentColor = Color.White,
-            disabledContainerColor = Color(0xFFE0E5EF),
-            disabledContentColor = Color(0xFF78849B),
-        ),
-        modifier = Modifier.size(if (big) 60.dp else 52.dp).cooldownBorder(),
-    ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(if (big) 34.dp else 26.dp))
-    }
-}
-
-@Composable
-private fun Modifier.cooldownBorder(): Modifier {
-    val remaining = LocalCooldown.current
-    val color = MaterialTheme.colorScheme.primary
-    return drawWithContent {
-        drawContent()
-        if (remaining > 0f) {
-            val stroke = 3.dp.toPx()
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * remaining,
-                useCenter = false,
-                topLeft = Offset(stroke / 2, stroke / 2),
-                size = Size(size.width - stroke, size.height - stroke),
-                style = Stroke(stroke, cap = StrokeCap.Round),
-            )
-        }
-    }
-}
-
-@Composable
-private fun CooldownIndicator() {
-    if (LocalCooldown.current > 0f) {
-        Box(Modifier.size(20.dp).cooldownBorder())
-        Spacer(Modifier.width(8.dp))
     }
 }
 

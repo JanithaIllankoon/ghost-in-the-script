@@ -3,6 +3,7 @@ node_modules/
 dist/
 src-tauri/target/
 src-tauri/gen/
+/releases/
 
 # Speech engine and model: downloaded by `npm run setup:speech` (about 120 MB)
 src-tauri/resources/vosk/

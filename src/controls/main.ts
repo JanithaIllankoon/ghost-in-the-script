@@ -118,20 +118,25 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
-const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.5" height="15"/><rect x="13.5" y="4.5" width="4.5" height="15"/></svg>';
 
 // Line icons for the layout. They inherit the text colour.
 const icon = (paths: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
+  download: icon('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'),
+  trash: icon('<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'),
+  marker: icon('<path d="m5 13 10-10 6 6-10 10H7l-2-2zM9 9l6 6M3 21h18"/>'),
+  cue: icon('<path d="M8 4H4v16h4M16 4h4v16h-4M9 12h6"/>'),
   scripts: icon('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h5M9.5 15.5h5"/>'),
   settings: icon('<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>'),
-  hotkeys: icon('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/>'),
+  hotkeys: icon('<rect x="3" y="6" width="18" height="12"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/>'),
   appearance: icon('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.7 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/>'),
   about: icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
   upload: icon('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 15v4.5h15V15"/>'),
   search: icon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
   moon: icon('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  sun: icon('<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'),
   manual: icon('<path d="M5 7h14M5 12h14M5 17h9"/>'),
   voice: icon('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
   follow: icon('<path d="M4 12h.01M7.5 9v6M11 5.5v13M14.5 8v8M18 10.5v3M21 12h.01"/>'),
@@ -144,11 +149,10 @@ const ICONS = {
   toStart: icon('<path d="M6 5v14M18 6l-8 6 8 6z"/>'),
   lineUp: icon('<path d="M12 19V5M6 11l6-6 6 6"/>'),
   lineDown: icon('<path d="M12 5v14M6 13l6 6 6-6"/>'),
-  copy: icon('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
-  tray: icon('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 14h5l1 2h5l1-2h5"/>'),
+  copy: icon('<rect x="8.5" y="8.5" width="11.5" height="11.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  tray: icon('<rect x="3.5" y="4.5" width="17" height="15"/><path d="M3.5 14h5l1 2h5l1-2h5"/>'),
 };
 
-/** Short mode descriptions for the three cards; the longer ones live in MODE_HINTS. */
 const MODE_SHORT: Record<ScrollMode, string> = {
   manual: "Scrolls at a steady pace.",
   voice: "Scrolls while you talk. Stops when you pause.",
@@ -165,21 +169,22 @@ document.getElementById("app")!.innerHTML = `
         <img src="${logoUrl}" alt="Ghost In The Script logo" />
         <div class="name">Ghost In<br />The Script</div>
       </div>
-      <nav class="nav" aria-label="Main">
+      <nav class="nav" aria-label="Library">
         <button aria-current="page" id="nav-scripts">${ICONS.scripts}<span>Scripts</span></button>
-        <button id="btn-settings">${ICONS.settings}<span>Settings</span></button>
-        <button id="nav-hotkeys">${ICONS.hotkeys}<span>Hotkeys</span></button>
-        <button id="nav-appearance">${ICONS.appearance}<span>Appearance</span></button>
-        <button id="nav-about">${ICONS.about}<span>About</span></button>
+      </nav>
+      <nav class="nav tools" aria-label="Preferences">
+        <button id="btn-settings">${ICONS.settings}Settings</button>
+        <button id="nav-hotkeys">${ICONS.hotkeys}Hotkeys</button>
+        <button id="nav-appearance">${ICONS.appearance}Appearance</button>
+        <button id="nav-about">${ICONS.about}About</button>
       </nav>
       <div class="scripts-actions">
-        <button class="btn primary" id="btn-new">${ICONS.plus}<span>New Script</span></button>
-        <button class="btn quiet" id="btn-import">${ICONS.upload}<span>Import File</span></button>
+        <button id="btn-new" title="New Script">${ICONS.plus}New</button>
+        <button id="btn-import" title="Import File">${ICONS.upload}Import</button>
       </div>
-      <div class="list-head" id="list-head">Scripts</div>
       <div class="search-wrap">
         ${ICONS.search}
-        <input class="search" id="search" type="search" placeholder="Search Scripts..." aria-label="Search scripts" />
+        <input class="search" id="search" type="search" placeholder="Search Scripts" aria-label="Search scripts" />
       </div>
       <ul class="script-list" id="list"></ul>
       <div class="list-empty" id="list-empty" hidden>
@@ -190,9 +195,9 @@ document.getElementById("app")!.innerHTML = `
       <div class="side-foot">
         ${creditHtml()}
         <div class="side-row">
-          <span class="version">v1.6.0</span>
+          <span class="version">v1.7.0</span>
           <button class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
-            ${ICONS.moon}<span id="theme-label">Light Mode</span><span class="theme-track" aria-hidden="true"><span></span></span>
+            <span id="theme-label">Light Mode</span><span class="theme-track" aria-hidden="true"><span class="theme-knob"><span class="sun">${ICONS.sun}</span><span class="moon">${ICONS.moon}</span></span></span>
           </button>
         </div>
       </div>
@@ -203,30 +208,29 @@ document.getElementById("app")!.innerHTML = `
         <span id="save-error-text"></span>
         <button class="btn small" id="btn-retry-save">Try Again</button>
       </div>
-      <div class="write-head">
-        <span class="file-tile" aria-hidden="true">${ICONS.scripts}</span>
-        <div class="write-title">
-          <input class="title-input" id="title" placeholder="Name this script" aria-label="Script name" />
-          <span class="write-meta"><b id="wc">0</b> words <i aria-hidden="true">&bull;</i> About <b id="dur">0:00</b> at a normal speaking pace</span>
-        </div>
+      <header class="write-head">
+        <span class="editor-label">${ICONS.pencil}Script Editor</span>
+        <span class="saved" id="saved" role="status"></span>
         <div class="write-actions">
-          <button class="icon-btn" id="btn-dup" title="Duplicate this script" aria-label="Duplicate this script">${ICONS.copy}</button>
-          <button class="btn small" id="btn-export" title="Save as a .txt file">Save As</button>
-          <button class="btn small danger" id="btn-del">Delete</button>
+          <button id="btn-dup" title="Duplicate Script" aria-label="Duplicate Script">${ICONS.copy}</button>
+          <button id="btn-export" title="Save As .txt" aria-label="Save As">${ICONS.download}</button>
+          <button id="btn-del" title="Delete Script" aria-label="Delete Script">${ICONS.trash}</button>
         </div>
+      </header>
+      <div class="write-title">
+        <textarea rows="1" class="title-input" id="title" placeholder="Untitled Script" aria-label="Script Name"></textarea>
+        <span class="write-meta"><b id="wc">0</b> Words · <b id="dur">0:00</b> At 150 wpm</span>
       </div>
       <div class="format-bar" role="toolbar" aria-label="Formatting">
-        <button class="btn" data-wrap="**" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
-        <button class="btn" data-wrap="*" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
-        <button class="btn" data-wrap="__" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
-        <button class="btn" data-wrap="==" title="Highlight (Ctrl+H)">Highlight</button>
-        <span class="divider"></span>
-        <button class="btn" id="btn-cue" title="A note to yourself. Shown in gold, skipped by voice tracking.">Add Cue</button>
-        <span class="color-pick" title="Colour the selected words"><input type="color" id="fmt-color" value="#e9b75f" aria-label="Colour the selected words" /></span>
-        <span class="divider"></span>
-        <button class="btn quiet" id="btn-help" aria-expanded="false" aria-controls="help-pop">Formatting Help</button>
+        <button data-wrap="**" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b><span class="fmt-label">Bold</span></button>
+        <button data-wrap="*" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i><span class="fmt-label">Italic</span></button>
+        <button data-wrap="__" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u><span class="fmt-label">Underline</span></button>
+        <button data-wrap="==" title="Highlight (Ctrl+H)" aria-label="Highlight">${ICONS.marker}<span class="fmt-label">Highlight</span></button>
+        <button id="btn-cue" title="Add Cue" aria-label="Add Cue">${ICONS.cue}<span class="fmt-label">Cue</span></button>
+        <label class="color-pick" title="Text Colour"><input type="color" id="fmt-color" value="#204fda" aria-label="Text Colour" /><span class="fmt-label">Colour</span></label>
+        <button class="info" id="btn-help" aria-label="Formatting Help" title="Formatting Help" aria-expanded="false" aria-controls="help-pop">${ICONS.about}<span class="fmt-label">Help</span></button>
         <div class="help-pop" id="help-pop" role="dialog" aria-label="Formatting Help" hidden>
-          <h3>Formatting</h3>
+          <h3>Formatting Help</h3>
           <dl>
             <dt>**bold**</dt><dd><b>bold</b></dd>
             <dt>*italic*</dt><dd><i>italic</i></dd>
@@ -243,21 +247,19 @@ document.getElementById("app")!.innerHTML = `
         <textarea class="script" id="body" spellcheck="true" aria-label="Script text"
           placeholder="Paste or type your script here.&#10;&#10;Or drop a .txt, .md or .docx file onto this window."></textarea>
         <div class="script-preview" id="preview" tabindex="0" aria-label="Formatted preview of the script" hidden></div>
-        <div class="drop-hint" id="drop" hidden>Drop to Import</div>
+        <div class="drop-hint" id="drop" hidden>Drop To Import</div>
       </div>
       <div class="write-foot">
-        <span class="saved" id="saved"></span>
-        <button class="preview-toggle" id="btn-preview" aria-pressed="false" aria-label="Preview: see the script formatted, the way the prompter shows it" title="Preview: see the script formatted, the way the prompter shows it">${ICONS.eye}</button>
+        <button class="link" id="btn-shortcuts">${ICONS.hotkeys}Shortcuts <kbd>Ctrl+/</kbd></button>
+        <button class="preview-toggle" id="btn-preview" aria-pressed="false" aria-label="Preview: see the script formatted, the way the prompter shows it" title="Preview: see the script formatted, the way the prompter shows it">${ICONS.eye}Preview</button>
       </div>
     </main>
 
     <aside class="present" aria-label="Present">
       <div class="present-body">
+        <header class="present-head" hidden><h2>Present</h2><span class="pill" id="play-state">Ready</span></header>
         <button class="start" id="start"><span class="start-main" id="start-main">${PLAY}<span>Start Prompting</span></span></button>
-        <p class="start-hint"><span id="start-hint"></span> <button class="link" id="btn-shortcuts">Keyboard Shortcuts and Gestures (Ctrl+/)</button></p>
-
-        <div class="notices" id="notices" aria-live="polite"></div>
-
+        <p id="start-hint"></p>
         <div class="progress">
           <button class="bar" id="bar" aria-label="Jump to a point in the script" title="Click to jump to that point in the script"><span class="fill gs-fill" id="fill"></span><span class="p-head" aria-hidden="true"></span></button>
           <div class="meta"><span id="elapsed">0:00</span><span id="wpm"></span><span id="remaining">-0:00</span></div>
@@ -268,22 +270,32 @@ document.getElementById("app")!.innerHTML = `
           <button class="btn small nav-btn" id="t-fwd">${ICONS.lineDown}<span>Line Down</span></button>
         </div>
 
+        <section class="protection">
+          <div class="rec-head">
+            <label for="rec-switch">Recording Protection</label>
+            <span class="pill" id="rec-state"></span>
+            <span class="switch rec-switch"><input type="checkbox" role="switch" id="rec-switch" aria-label="Hide the prompter and this window from recordings" /><span></span></span>
+          </div>
+        </section>
+        <div class="notices" id="notices" aria-live="polite"></div>
         <section>
-          <h2 class="group-title" id="modes-title">Scrolling Mode</h2>
+          <div class="mode-head">
+            <h2 class="group-title" id="modes-title">Scrolling Mode</h2>
+            <button class="info" id="mode-info" aria-label="About Scrolling Modes" title="About Scrolling Modes">${ICONS.about}</button>
+          </div>
           <fieldset class="modes" id="modes" aria-labelledby="modes-title">
             ${(["manual", "voice", "follow"] as ScrollMode[]).map((m) => `
               <label class="mode">
                 <input type="radio" name="mode" value="${m}" />
                 <span class="tick" aria-hidden="true">${ICONS.check}</span>
                 <span class="mode-icon" aria-hidden="true">${ICONS[m]}</span>
-                <b>${m === "manual" ? MODE_LABELS[m].replace(" ", "<br>") : MODE_LABELS[m]}</b>
-                <small>${MODE_SHORT[m]}</small>
+                <b>${MODE_LABELS[m]}</b>
               </label>`).join("")}
           </fieldset>
         </section>
 
         <div class="voice-box" id="voice-box" hidden>
-          <div class="meter" aria-hidden="true" title="Your microphone level. The gold mark is how loud you need to be for it to count as talking."><div class="fill" id="p-meter"></div><div class="mark" id="p-mark"></div></div>
+          <div class="meter" aria-hidden="true" title="Your microphone level. The vertical mark is how loud you need to be for it to count as talking."><div class="fill" id="p-meter"></div><div class="mark" id="p-mark"></div></div>
           <div class="heard" id="heard" role="status"></div>
           <button class="link" id="btn-sensitivity">Adjust Sensitivity</button>
         </div>
@@ -291,21 +303,17 @@ document.getElementById("app")!.innerHTML = `
         <div class="quick" id="quick"></div>
 
         <div class="panel-actions">
-          <button class="btn primary" id="btn-prompter">${ICONS.pin}<span id="btn-prompter-label">Show Prompter</span></button>
-          <button class="btn" id="btn-tray">${ICONS.tray}<span>Minimise to Tray</span></button>
+          <button id="btn-prompter">${ICONS.pin}<span id="btn-prompter-label">Show Prompter</span></button>
+          <button class="btn" id="btn-tray" title="Minimise To Tray">${ICONS.tray}<span>Minimise</span></button>
         </div>
-
-        <section class="rec-card">
-          <div class="rec-head">
-            <span class="rec-icon" aria-hidden="true">${ICONS.eyeOff}</span>
-            <b>Recording Protection</b>
-            <span class="switch rec-switch"><input type="checkbox" role="switch" id="rec-switch" aria-label="Hide the prompter and this window from recordings" /><span></span></span>
-          </div>
-        </section>
       </div>
     </aside>
   </div>
 
+  <dialog id="info-dialog" aria-labelledby="info-title">
+    <header><h2 id="info-title"></h2><button class="icon-btn" id="info-close" aria-label="Close">${ICONS.close}</button></header>
+    <p id="info-body"></p>
+  </dialog>
   <div class="backdrop" id="drawer-backdrop" hidden>
     <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" id="drawer">
       <div class="drawer-head">
@@ -338,7 +346,7 @@ document.getElementById("app")!.innerHTML = `
   <div class="backdrop" id="sheet-backdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet">
       <div class="sheet-head">
-        <h2 id="sheet-title">Shortcuts and Gestures</h2>
+        <h2 id="sheet-title">Shortcuts And Gestures</h2>
         <button class="btn small" id="btn-change-hotkeys">Change Hotkeys</button>
         <button class="icon-btn close-x" id="btn-close-sheet" aria-label="Close" title="Close">${ICONS.close}</button>
       </div>
@@ -350,11 +358,15 @@ document.getElementById("app")!.innerHTML = `
 
 initTheme();
 
-// Show the focus ring only while the keyboard is being used to move around.
-const docEl = document.documentElement;
-addEventListener("keydown", (e) => { if (e.key === "Tab") docEl.classList.add("kbd"); }, true);
-addEventListener("pointerdown", () => docEl.classList.remove("kbd"), true);
-
+const infoDialog = $<HTMLDialogElement>("info-dialog");
+function explain(title: string, body: string) {
+  $("info-title").textContent = title;
+  $("info-body").textContent = body;
+  infoDialog.showModal();
+}
+$("info-close").onclick = () => infoDialog.close();
+$("mode-info").onclick = () => explain("Scrolling Modes",
+  (Object.keys(MODE_SHORT) as ScrollMode[]).map((m) => `${MODE_LABELS[m]}\n${MODE_SHORT[m]}`).join("\n\n"));
 
 // ---------- Toast, dialog, save errors ----------
 let toastTimer: number | undefined;
@@ -367,17 +379,10 @@ function toast(msg: string, error = false) {
   toastTimer = window.setTimeout(() => (t.hidden = true), error ? 6000 : 2600);
 }
 
-/** The editor footer's save status: a spinning ring while saving, then a bold green "Saved!". */
 function setSaveStatus(state: "saving" | "saved" | "error") {
   const el = $("saved");
-  el.className = `saved is-${state}`;
-  if (state === "saving") {
-    el.innerHTML = '<span class="saved-spin" aria-hidden="true"></span>';
-    el.title = "Saving";
-  } else {
-    el.textContent = state === "saved" ? "Saved!" : "Not saved";
-    el.removeAttribute("title");
-  }
+  el.className = `saved pill is-${state}`;
+  el.textContent = state === "saving" ? "Saving" : state === "saved" ? "Saved" : "Not Saved";
 }
 
 function showBanner(msg: string | null) {
@@ -438,7 +443,6 @@ type Field =
   | { type: "select"; key: keyof Settings; label: string; options: [string, string][] | (() => [string, string][]); hint?: Hint }
   | { type: "seg"; key: keyof Settings; label: string; options: [string, string][] }
   | { type: "text"; key: keyof Settings; label: string; placeholder?: string; hint?: Hint }
-  /** A titled card of related settings. */
   | { type: "group"; title: string; fields: Field[] }
   | { type: "custom"; render: () => HTMLElement };
 
@@ -477,6 +481,7 @@ function renderField(f: Field): HTMLElement {
     refreshers.push(() => {
       const v = Number(get());
       if (document.activeElement !== input) input.value = String(v);
+      wrap.style.setProperty("--fraction", String((v - f.min) / (f.max - f.min)));
       const text = f.fmt ? f.fmt(v) : `${v}${f.unit ? " " + f.unit : ""}`;
       val.textContent = text;
       input.setAttribute("aria-valuetext", text);
@@ -544,14 +549,11 @@ function renderField(f: Field): HTMLElement {
   }
   if ("hint" in f && f.hint) {
     const hint = f.hint;
-    const h = el("div", "hint", typeof hint === "function" ? hint() : hint);
-    if (typeof hint === "function") refreshers.push(() => (h.textContent = hint()));
-    if (wrap.classList.contains("inline")) {
-      const outer = el("div", "field-wrap");
-      outer.append(wrap, h);
-      return outer;
-    }
-    wrap.appendChild(h);
+    const info = button("", () => explain(f.label, typeof hint === "function" ? hint() : hint), "info");
+    info.innerHTML = ICONS.about;
+    info.setAttribute("aria-label", `About ${f.label}`);
+    info.title = `About ${f.label}`;
+    label.after(info);
   }
   return wrap;
 }
@@ -575,6 +577,7 @@ function actionRow(label: string, onClick: () => void) {
 
 // ---------- Settings content ----------
 const FONTS = [
+  "DM Sans",
   "Segoe UI", "Arial", "Verdana", "Tahoma", "Calibri", "Bahnschrift", "Candara", "Corbel",
   "Trebuchet MS", "Georgia", "Cambria", "Times New Roman", "Sitka Text", "Consolas", "Comic Sans MS",
 ];
@@ -628,12 +631,12 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
       { type: "group", title: "Transparency", fields: [
         { type: "range", key: "bgOpacity", label: "Background Opacity", min: 0, max: 100, step: 1, unit: "%", hint: "Lower it to see your slides or webcam through the prompter." },
         { type: "range", key: "readOpacity", label: "Text You've Already Read", min: 5, max: 100, step: 1, unit: "%", hint: "Dims lines above the reading guide so your eye finds its place." },
-        { type: "toggle", key: "fadeEdges", label: "Fade Text at the Top and Bottom" },
+        { type: "toggle", key: "fadeEdges", label: "Fade Text At The Top And Bottom" },
       ] },
       { type: "group", title: "Reading Guide", fields: [
         { type: "toggle", key: "guideEnabled", label: "Show Reading Guide" },
         { type: "seg", key: "guideStyle", label: "Style", options: [["arrows", "Arrows"], ["line", "Line"], ["band", "Band"]] },
-        { type: "range", key: "guidePosition", label: "Height on Screen", min: 5, max: 90, step: 1, unit: "% from top", hint: "Near the top keeps your eyes close to the webcam." },
+        { type: "range", key: "guidePosition", label: "Height On Screen", min: 5, max: 90, step: 1, unit: "% from top", hint: "Near the top keeps your eyes close to the webcam." },
         { type: "color", key: "guideColor", label: "Guide Colour" },
       ] },
     ],
@@ -645,14 +648,14 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
       { type: "group", title: "Microphone", fields: [
         { type: "select", key: "micDevice", label: "Microphone", options: () => [["", "Windows Default"], ...micDevices.map((d) => [d, d] as [string, string])] },
         { type: "custom", render: renderMicTools },
-        { type: "range", key: "voiceSensitivity", label: "Sensitivity", min: 0, max: 100, step: 1, unit: "%", hint: "Raise it if quiet speech doesn't scroll. Lower it if background noise does. The gold mark on the level meter is the trigger point." },
+        { type: "range", key: "voiceSensitivity", label: "Sensitivity", min: 0, max: 100, step: 1, unit: "%", hint: "Raise it if quiet speech doesn't scroll. Lower it if background noise does. The vertical mark on the level meter is the trigger point." },
       ] },
       { type: "group", title: "Voice Activated", fields: [
         { type: "range", key: "silenceHold", label: "Keep Scrolling After You Stop", min: 100, max: 3000, step: 50, fmt: (v) => `${(v / 1000).toFixed(2)} s` },
       ] },
       { type: "group", title: "Follow My Voice", fields: [
         { type: "range", key: "followSmoothing", label: "Follow Mode Smoothness", min: 1, max: 10, step: 1, hint: "Higher glides more, lower reacts faster." },
-        { type: "toggle", key: "restrictVocabulary", label: "Only Listen for Words in the Script", hint: "Much more accurate. Turn it off if you ad-lib a lot." },
+        { type: "toggle", key: "restrictVocabulary", label: "Only Listen For Words In The Script", hint: "Much more accurate. Turn it off if you ad-lib a lot." },
         { type: "text", key: "modelPath", label: "Speech Model Folder (Optional)", placeholder: "Built-in English model", hint: "For another language or better accuracy, download a Vosk model from alphacephei.com/vosk/models, unzip it, and paste the folder path here." },
       ] },
     ],
@@ -661,31 +664,31 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
     id: "window", label: "Window",
     fields: [
       { type: "group", title: "Recording", fields: [
-        { type: "toggle", key: "hidePrompterFromCapture", label: "Hide the Prompter from Recordings", hint: "Panopto, OBS, Teams, Zoom, Snipping Tool and screen sharing see through it." },
-        { type: "toggle", key: "hideControlsFromCapture", label: "Hide This Window from Recordings" },
+        { type: "toggle", key: "hidePrompterFromCapture", label: "Hide The Prompter From Recordings", hint: "Panopto, OBS, Teams, Zoom, Snipping Tool and screen sharing see through it." },
+        { type: "toggle", key: "hideControlsFromCapture", label: "Hide This Window From Recordings" },
         { type: "toggle", key: "allowScreenshots", label: "Allow Screenshots", hint: () => {
           const k = keysFor("screenshot");
           return `Shows the prompter and this window to Print Screen and Snipping Tool. Windows can't allow screenshots without also allowing recordings, so turn it off before you record.${k ? ` ${k} flips it from any app.` : ""}`;
         } },
-        { type: "toggle", key: "hideFromTaskbar", label: "Hide from the Taskbar", hint: () => {
+        { type: "toggle", key: "hideFromTaskbar", label: "Hide From The Taskbar", hint: () => {
           const k = keysFor("toggle-controls");
           return `Your recording won't show a ghost button in the taskbar. Open the app from the ghost in the tray, near the clock${k ? `, or with ${k}` : ""}. Minimising sends this window to the tray.`;
         } },
       ] },
       { type: "group", title: "Prompter Window", fields: [
-        { type: "toggle", key: "alwaysOnTop", label: "Keep the Prompter on Top" },
-        { type: "toggle", key: "clickThrough", label: "Clicks Pass Through the Prompter", hint: () => {
+        { type: "toggle", key: "alwaysOnTop", label: "Keep The Prompter On Top" },
+        { type: "toggle", key: "clickThrough", label: "Clicks Pass Through The Prompter", hint: () => {
           const k = keysFor("toggle-click-through");
           return `Lets you click the app underneath. Turn it off with this switch${k ? `, ${k}` : ""} or the tray menu.`;
         } },
-        { type: "toggle", key: "mirrorH", label: "Mirror Left to Right", hint: "For teleprompter glass." },
+        { type: "toggle", key: "mirrorH", label: "Mirror Left To Right", hint: "For teleprompter glass." },
         { type: "toggle", key: "mirrorV", label: "Flip Upside Down" },
-        { type: "custom", render: () => actionRow("Move the Prompter Under the Webcam", centerPrompter) },
+        { type: "custom", render: () => actionRow("Move Under Webcam", centerPrompter) },
       ] },
       { type: "group", title: "While Prompting", fields: [
         { type: "range", key: "countdown", label: "Countdown Before Scrolling", min: 0, max: 10, step: 1, fmt: (v) => (v ? `${v} s` : "Off") },
-        { type: "toggle", key: "showProgress", label: "Progress Line on the Prompter" },
-        { type: "toggle", key: "showTimer", label: "Time Elapsed and Left on the Prompter" },
+        { type: "toggle", key: "showProgress", label: "Progress Line On The Prompter" },
+        { type: "toggle", key: "showTimer", label: "Time Elapsed And Left On The Prompter" },
       ] },
     ],
   },
@@ -694,7 +697,7 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
     fields: [
       { type: "custom", render: () => note("Control the prompter from your Android phone with the <b>Ghost Remote</b> app: play, pause, speed, scroll mode, click-through, and moving or resizing the prompter. The phone and this PC need to be on the same Wi-Fi.") },
       { type: "group", title: "Phone Remote", fields: [
-        { type: "toggle", key: "remoteEnabled", label: "Allow a Phone to Control the Prompter", hint: "The first time, Windows may ask whether Ghost In The Script can use the network. Allow it on private networks, or the phone can't connect." },
+        { type: "toggle", key: "remoteEnabled", label: "Allow A Phone To Control The Prompter", hint: "The first time, Windows may ask whether Ghost In The Script can use the network. Allow it on private networks, or the phone can't connect." },
         { type: "custom", render: renderRemote },
       ] },
     ],
@@ -713,14 +716,14 @@ const TABS: { id: string; label: string; fields: Field[] }[] = [
 
 function renderPresets(): HTMLElement {
   const presets: { name: string; text: string; bg: string; outline: string; opacity?: number }[] = [
-    { name: "Night sky", text: "#f4f5ff", bg: "#050d2e", outline: "#000000" },
-    { name: "Gold on black", text: "#ffd27a", bg: "#000000", outline: "#000000" },
-    { name: "Ink on paper", text: "#111a3a", bg: "#f4f1ea", outline: "#ffffff", opacity: 92 },
-    { name: "White on black", text: "#ffffff", bg: "#000000", outline: "#000000" },
-    { name: "Yellow on blue", text: "#ffe14d", bg: "#0b2a6f", outline: "#000000" },
-    { name: "Black on yellow", text: "#111111", bg: "#ffe14d", outline: "#ffffff", opacity: 92 },
-    { name: "Mint on charcoal", text: "#a8f0d0", bg: "#1e2326", outline: "#000000" },
-    { name: "Rose on plum", text: "#ffd6e7", bg: "#2a0f2e", outline: "#000000" },
+    { name: "Night Sky", text: "#f4f5ff", bg: "#050d2e", outline: "#000000" },
+    { name: "Gold On Black", text: "#ffd27a", bg: "#000000", outline: "#000000" },
+    { name: "Ink On Paper", text: "#111a3a", bg: "#f4f1ea", outline: "#ffffff", opacity: 92 },
+    { name: "White On Black", text: "#ffffff", bg: "#000000", outline: "#000000" },
+    { name: "Yellow On Blue", text: "#ffe14d", bg: "#0b2a6f", outline: "#000000" },
+    { name: "Black On Yellow", text: "#111111", bg: "#ffe14d", outline: "#ffffff", opacity: 92 },
+    { name: "Mint On Charcoal", text: "#a8f0d0", bg: "#1e2326", outline: "#000000" },
+    { name: "Rose On Plum", text: "#ffd6e7", bg: "#2a0f2e", outline: "#000000" },
   ];
   // The group's title names this row, so there's no separate label here.
   const wrap = el("div", "field");
@@ -760,7 +763,7 @@ function renderMicTools(): HTMLElement {
   meter.append(drawerMeter, drawerMark);
   wrap.append(lbl, meter, button("Refresh Microphone List", () => loadDevices(true)));
   refreshers.push(() => {
-    state.textContent = status?.voice.running ? status.voice.device : "Off until you pick a voice mode";
+    state.textContent = status?.voice.running ? status.voice.device : "Choose A Voice Mode";
     drawerMark!.style.left = `${threshold() * 100}%`;
   });
   return wrap;
@@ -774,10 +777,11 @@ function renderRemote(): HTMLElement {
   const qr = el("div", "remote-qr");
   const info = el("div", "remote-info");
   const state = el("div", "remote-state");
+  const detail = el("div", "hint");
   const addr = el("div", "hint");
   const actions = el("div", "remote-actions");
   actions.append(
-    button("Show Code on Prompter", () => invoke("remote_show_pairing").catch((e) => toast(String(e), true))),
+    button("Show Code On Prompter", () => invoke("remote_show_pairing").catch((e) => toast(String(e), true))),
     button("New Pairing Code", async () => {
       const ok = await confirmDialog("New Pairing Code?", "Phones paired with the old code are disconnected and need to scan the new one.", "New Code", false);
       if (!ok) return;
@@ -786,7 +790,7 @@ function renderRemote(): HTMLElement {
       toast("New pairing code made");
     }),
   );
-  info.append(state, addr, actions);
+  info.append(state, detail, addr, actions);
   box.append(qr, info);
   wrap.append(box);
   let shownSvg = "";
@@ -802,16 +806,19 @@ function renderRemote(): HTMLElement {
     actions.hidden = !remote.running;
     if (remote.error && on) {
       state.className = "remote-state bad";
-      state.textContent = remote.error;
+      state.textContent = "Unavailable";
+      detail.textContent = remote.error;
       addr.textContent = "";
     } else if (!remote.running) {
       state.className = "remote-state";
-      state.textContent = on ? "Starting…" : "Off";
+      state.textContent = on ? "Starting" : "Off";
+      detail.textContent = "";
       addr.textContent = "";
     } else {
       const n = remote.phones.length;
       state.className = `remote-state ${n ? "good" : ""}`;
-      state.textContent = n ? `Connected: ${remote.phones.join(", ")}` : "Waiting for a phone. Scan the code with Ghost Remote.";
+      state.textContent = n ? "Connected" : "Waiting";
+      detail.textContent = n ? remote.phones.join(", ") : "Scan the code with Ghost Remote.";
       addr.textContent = remote.addresses.length
         ? `This PC: ${remote.addresses[0]}, port ${remote.port}`
         : "This PC doesn't seem to be on a network. Connect it to Wi-Fi first.";
@@ -953,7 +960,7 @@ function buildSettings() {
   selectTab("text");
 }
 
-/** Highlights one sidebar item in blue: Scripts normally, or whatever is open over the scripts. */
+/** Highlights one sidebar item: Scripts normally, or whatever is open over the scripts. */
 function setNav(id: string) {
   document.querySelectorAll<HTMLButtonElement>(".nav button").forEach((b) => {
     if (b.id === id) b.setAttribute("aria-current", "page");
@@ -1048,7 +1055,7 @@ function trapFocus(container: HTMLElement, e: KeyboardEvent) {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (!$("splash").hidden) return;
+  if (infoDialog.open || !$("splash").hidden) return;
   if (!$("dialog-backdrop").hidden) {
     if (e.key === "Escape") closeDialog("cancel");
     else if (e.key === "Tab") trapFocus($("dialog-backdrop"), e);
@@ -1273,6 +1280,7 @@ function buildPresent() {
     document.querySelectorAll<HTMLInputElement>('#modes input[name="mode"]').forEach((r) => (r.checked = r.value === s.mode));
     $("voice-box").hidden = s.mode === "manual";
     $<HTMLInputElement>("rec-switch").checked = isProtected();
+    renderProtection();
     $("p-mark").style.left = `${threshold() * 100}%`;
     renderStatus();
   });
@@ -1280,22 +1288,29 @@ function buildPresent() {
 
 /** Recording protection is on when both windows are hidden from recordings and screenshots aren't allowed. */
 const isProtected = () => S().hidePrompterFromCapture && S().hideControlsFromCapture && !S().allowScreenshots;
+let captureState = "Pending";
+function renderProtection() {
+  const state = $("rec-state");
+  state.textContent = captureState;
+  state.classList.toggle("good", captureState === "On");
+  state.classList.toggle("bad", captureState === "Off" || captureState === "Error");
+}
 
 $("start").onclick = async () => {
   if (!active()?.body.trim()) return;
   const running = status?.playing || status?.counting;
   // Starting while recordings can see the prompter: warn first.
-  if (!running && !isProtected()) {
+  if (!running && captureState !== "On") {
     const choice = await choiceDialog(
-      "Recording protection is off",
-      "Recordings and screen sharing will show the prompter and this window.",
-      "Turn On and Start",
+      captureState === "Off" ? "Recording Protection Is Off" : "Recording Protection Unconfirmed",
+      "Recordings and screen sharing may show the prompter and this window.",
+      "Turn On And Start",
       "btn primary",
       "Start Anyway",
       "btn danger-fill",
     );
     if (choice === "cancel") return;
-    if (choice === "ok") setProtection(true);
+    if (choice === "ok" && !(await setProtection(true))) return;
   }
   cmd({ type: running ? "pause" : "play" });
   showPrompter();
@@ -1310,15 +1325,15 @@ async function protectionTurnedOff() {
   cmd({ type: "pause" });
   if (dialogResolve) return; // a dialog is already up; the pause is what matters
   const choice = await choiceDialog(
-    "Recording protection is off",
+    "Recording Protection Is Off",
     "The script is paused. Recordings and screen sharing will now show the prompter and this window.",
-    "Turn On and Resume",
+    "Turn On And Resume",
     "btn primary",
     "Resume Anyway",
     "btn danger-fill",
   );
   if (choice === "cancel") return;
-  if (choice === "ok") setProtection(true);
+  if (choice === "ok" && !(await setProtection(true))) return;
   cmd({ type: "play" });
 }
 $("t-rewind").onclick = () => cmd({ type: "rewind" });
@@ -1359,13 +1374,15 @@ $("btn-tray").onclick = async () => {
   toast(`Minimised to the tray${k ? `. ${k} brings it back` : ""}.`);
   await w.hide();
 };
-function setProtection(on: boolean) {
+async function setProtection(on: boolean) {
   // Turning protection on also ends "Allow screenshots", otherwise the switch would stay off and look broken.
   data.settings = { ...S(), hidePrompterFromCapture: on, hideControlsFromCapture: on, ...(on ? { allowScreenshots: false } : {}) };
   save();
   pushSettings();
-  applyCapture();
+  const applied = applyCapture();
   refreshFields();
+  await applied;
+  return captureState === (on ? "On" : "Off");
 }
 $("rec-switch").onchange = (e) => setProtection((e.target as HTMLInputElement).checked);
 
@@ -1389,13 +1406,16 @@ function renderStatus() {
     : !hk ? "No play/pause hotkey set."
     : hkBroken ? `${hk.replace(/\+/g, " + ")} isn't available right now.`
     : "";
+  const state = $("play-state");
+  state.textContent = !hasText ? "Empty" : st?.counting ? "Starting" : st?.playing ? "Playing" : st?.progress ? "Paused" : "Ready";
+  state.classList.toggle("good", !!st?.playing);
   renderNotices();
   const startMain = $("start-main");
   if (!hasText) startMain.innerHTML = `${PLAY}<span>Start Prompting</span>`;
   if (!st) return;
   if (hasText) {
     const running = st.playing || st.counting > 0;
-    const label = st.counting ? `Starting in ${st.counting}…` : st.playing ? "Pause" : st.progress > 0.001 ? "Resume" : "Start Prompting";
+    const label = st.counting ? `Starting In ${st.counting}` : st.playing ? "Pause" : st.progress > 0.001 ? "Resume" : "Start Prompting";
     startMain.innerHTML = `${running ? PAUSE : PLAY}<span>${label}</span>`;
   }
   $("bar").style.setProperty("--p", String(st.progress));
@@ -1471,7 +1491,7 @@ listen("gp:close-requested", async () => {
   const running = status?.playing || (status?.counting ?? 0) > 0;
   if (running) {
     const ok = await confirmDialog(
-      "Quit while the script is scrolling?",
+      "Quit While The Script Is Scrolling?",
       "Closing this window quits Ghost In The Script, and the prompter closes too.",
       "Quit",
     );
@@ -1493,7 +1513,13 @@ function refreshFields() {
 
 // ---------- Scripts list + editor ----------
 const bodyEl = $<HTMLTextAreaElement>("body");
-const titleEl = $<HTMLInputElement>("title");
+const titleEl = $<HTMLTextAreaElement>("title");
+titleEl.onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    bodyEl.focus();
+  }
+};
 
 function relTime(t: number) {
   const d = (Date.now() - t) / 1000;
@@ -1518,14 +1544,14 @@ function renderList() {
     const tile = el("span", "si-icon");
     tile.innerHTML = ICONS.scripts;
     const text = el("span", "si-text");
-    text.append(el("span", "t", s.title.trim() || "Untitled script"), el("span", "m", `${countWords(s.body)} words \u2022 ${relTime(s.updatedAt)}`));
+    text.append(el("span", "t", s.title.trim() || "Untitled Script"), el("span", "m", `${countWords(s.body)} words \u2022 ${relTime(s.updatedAt)}`));
     b.append(tile, text);
+    b.title = s.title || "Untitled Script";
     b.onclick = () => selectScript(s.id);
     li.appendChild(b);
     list.appendChild(li);
   }
   $("list-empty").hidden = shown > 0;
-  $("list-head").hidden = shown === 0;
   $("list-empty-text").textContent = `No scripts match "${q}".`;
 }
 
@@ -1552,7 +1578,7 @@ function setPreview(on: boolean) {
   bodyEl.hidden = on;
   $("btn-preview").setAttribute("aria-pressed", String(on));
   // Shows the eye while editing (press to preview) and the pencil while previewing (press to edit).
-  $("btn-preview").innerHTML = on ? ICONS.pencil : ICONS.eye;
+  $("btn-preview").innerHTML = on ? ICONS.pencil + "Edit" : ICONS.eye + "Preview";
   const tip = on ? "Edit: back to the script's text and formatting marks" : "Preview: see the script formatted, the way the prompter shows it";
   $("btn-preview").title = tip;
   $("btn-preview").setAttribute("aria-label", tip);
@@ -1571,7 +1597,6 @@ function updateStats() {
   $("wc").textContent = String(wc);
   $("dur").textContent = dur;
 }
-
 
 function selectScript(id: string) {
   data.activeScriptId = id;
@@ -1606,8 +1631,10 @@ bodyEl.addEventListener("input", () => {
 titleEl.addEventListener("input", () => {
   const s = active();
   if (!s) return;
+  if (/[\r\n]/.test(titleEl.value)) titleEl.value = titleEl.value.replace(/[\r\n]+/g, " ");
   s.title = titleEl.value;
   s.updatedAt = Date.now();
+  setSaveStatus("saving");
   save();
   renderList();
 });
@@ -1661,13 +1688,13 @@ $<HTMLInputElement>("file").onchange = async (e) => {
 $("btn-dup").onclick = () => {
   const s = active();
   if (!s) return;
-  addScript(`${s.title || "Untitled script"} (copy)`, s.body);
+  addScript(`${s.title || "Untitled Script"} (copy)`, s.body);
   toast("Copy created");
 };
 $("btn-del").onclick = async () => {
   const s = active();
   if (!s) return;
-  const name = s.title.trim() || "Untitled script";
+  const name = s.title.trim() || "Untitled Script";
   const ok = await confirmDialog(`Delete "${name}"?`, "The script is removed from this PC. This can't be undone.", "Delete Script");
   if (!ok) return;
   data.scripts = data.scripts.filter((x) => x.id !== s.id);
@@ -1732,8 +1759,12 @@ window.addEventListener("drop", (e) => {
 // ---------- Window, capture & hotkeys ----------
 /** Protection state the last time it was applied (null before the first time). */
 let wasProtected: boolean | null = null;
+let captureRequest = 0;
 async function applyCapture() {
+  const request = ++captureRequest;
   const nowProtected = isProtected();
+  captureState = "Pending";
+  renderProtection();
   if (wasProtected === true && !nowProtected) protectionTurnedOff();
   wasProtected = nowProtected;
   const results = await Promise.all(
@@ -1741,7 +1772,11 @@ async function applyCapture() {
       invoke<{ hidden: boolean }>("set_capture_hidden", { label, hidden }).then((r) => r.hidden).catch(() => null),
     ),
   );
-  if (results.some((r) => r === null)) toast("Couldn't change recording visibility. It needs Windows 10 version 2004 or newer.", true);
+  if (request !== captureRequest) return;
+  const failed = results.some((r) => r === null) || (nowProtected && !results.every(Boolean));
+  captureState = failed ? "Error" : nowProtected ? "On" : "Off";
+  renderProtection();
+  if (failed) toast("Couldn't confirm recording visibility. Check your capture settings before presenting.", true);
 }
 
 async function applyTaskbar() {

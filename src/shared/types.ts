@@ -31,7 +31,7 @@ export const ACTION_LABELS: Record<Action, string> = {
   "speed-down": "Slow Down",
   back: "Back One Line",
   forward: "Forward One Line",
-  rewind: "Back to Start",
+  rewind: "Back To Start",
   "cycle-mode": "Switch Scroll Mode",
   "toggle-click-through": "Click Through On/Off",
   "toggle-prompter": "Show / Hide Prompter",
@@ -57,8 +57,8 @@ export type PrompterTheme = "dark" | "light";
 
 /** Colours applied when the prompter's light/dark switch changes. Everything else stays as the person set it. */
 export const PROMPTER_PALETTES: Record<PrompterTheme, { textColor: string; bgColor: string; cueColor: string; highlightColor: string; guideColor: string; outlineColor: string }> = {
-  dark: { textColor: "#f4f5ff", bgColor: "#050d2e", cueColor: "#e9b75f", highlightColor: "#2f6fe8", guideColor: "#7fa8ff", outlineColor: "#000000" },
-  light: { textColor: "#16213a", bgColor: "#f6f8fd", cueColor: "#a86a00", highlightColor: "#2463d4", guideColor: "#2463d4", outlineColor: "#ffffff" },
+  dark: { textColor: "#f6f7fc", bgColor: "#15181f", cueColor: "#a5c1ff", highlightColor: "#2f6fe8", guideColor: "#a5c1ff", outlineColor: "#000000" },
+  light: { textColor: "#101a32", bgColor: "#ffffff", cueColor: "#204fda", highlightColor: "#204fda", guideColor: "#204fda", outlineColor: "#ffffff" },
 };
 
 export interface Settings {
@@ -130,7 +130,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  fontFamily: "Segoe UI",
+  fontFamily: "DM Sans",
   fontSize: 44,
   fontWeight: 600,
   lineHeight: 1.45,
@@ -140,23 +140,23 @@ export const DEFAULT_SETTINGS: Settings = {
   textAlign: "left",
   uppercase: false,
   marginX: 6,
-  textOutline: true,
+  textOutline: false,
   outlineColor: "#ffffff",
 
   // New installs start with the light prompter.
   prompterTheme: "light",
-  textColor: "#16213a",
-  bgColor: "#f6f8fd",
-  bgOpacity: 78,
-  cueColor: "#a86a00",
-  highlightColor: "#2463d4",
+  textColor: "#101a32",
+  bgColor: "#ffffff",
+  bgOpacity: 100,
+  cueColor: "#204fda",
+  highlightColor: "#204fda",
   readOpacity: 45,
 
   guideEnabled: true,
   guidePosition: 30,
   guideStyle: "arrows",
-  guideColor: "#2463d4",
-  fadeEdges: true,
+  guideColor: "#204fda",
+  fadeEdges: false,
 
   mode: "manual",
   speed: 22,
