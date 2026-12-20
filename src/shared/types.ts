@@ -150,7 +150,7 @@ export const DEFAULT_SETTINGS: Settings = {
   prompterTheme: "light",
   textColor: "#101a32",
   bgColor: "#ffffff",
-  bgOpacity: 100,
+  bgOpacity: 50,
   cueColor: "#204fda",
   highlightColor: "#204fda",
   readOpacity: 45,

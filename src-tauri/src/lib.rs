@@ -114,15 +114,18 @@ pub fn move_prompter_top_centre<R: Runtime>(app: &AppHandle<R>) {
 const WINDOW_STATE_FILE: &str = ".window-state-v2.json";
 
 /// A square in the middle of the main screen, big enough to read at a glance.
-fn place_prompter_centre_square(app: &AppHandle) {
+/// A wide prompter in the middle of the screen: about three quarters of its width and height,
+/// centred in the area above the taskbar.
+fn place_prompter_centre(app: &AppHandle) {
     let Some(w) = app.get_webview_window("prompter") else { return };
     if let Ok(Some(monitor)) = w.primary_monitor() {
-        let m = monitor.size();
-        let pos = monitor.position();
-        let side = (m.width.min(m.height) as f64 * 0.65) as u32;
-        let _ = w.set_size(PhysicalSize::new(side, side));
-        let x = pos.x + (m.width as i32 - side as i32) / 2;
-        let y = pos.y + (m.height as i32 - side as i32) / 2;
+        let area = monitor.work_area();
+        let (aw, ah) = (area.size.width as f64, area.size.height as f64);
+        let width = (aw * 0.77) as u32;
+        let height = (ah * 0.72) as u32;
+        let _ = w.set_size(PhysicalSize::new(width, height));
+        let x = area.position.x + (aw as i32 - width as i32) / 2;
+        let y = area.position.y + (ah as i32 - height as i32) / 2;
         let _ = w.set_position(PhysicalPosition::new(x, y));
     }
 }
@@ -131,7 +134,7 @@ fn place_prompter_centre_square(app: &AppHandle) {
 fn place_prompter_first_run(app: &AppHandle) {
     let state_file = app.path().app_config_dir().map(|d| d.join(WINDOW_STATE_FILE));
     if !matches!(state_file, Ok(ref p) if p.exists()) {
-        place_prompter_centre_square(app);
+        place_prompter_centre(app);
     }
 }
 
