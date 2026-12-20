@@ -5,7 +5,7 @@
 <h1 align="center">Ghost In The Script</h1>
 
 <p align="center">
-  A teleprompter for Windows that sits on top of your slides but <b>doesn't show up in screen recordings</b>.<br/>
+  A Windows teleprompter that floats above your slides and keeps your script out of supported screen recordings.<br/>
   Made by Janitha Illankoon.
 </p>
 
@@ -27,27 +27,20 @@
 
 ---
 
-You record a lecture in Panopto (or OBS, Teams, Zoom). Your script floats right under your webcam so you can read it while looking at the camera. The recording only shows your slides.
+Place your script just below your webcam so you can read while looking at the camera. Before you record or share your screen, check that **Recording Protection** shows a green **On**. It's off in these screenshots so you can see the app.
 
-![The light prompter with its playback toolbar and reading guide](docs/v1.7.0/overlay-light.png)
+![Script editor with formatting tools, the script library and playback controls](docs/v2.0.0/main-light.png)
 
-![The main window with scripts and navigation on the left, the formatted script in the middle and the Present panel on the right](docs/v1.7.0/main-light.png)
+## What's new in 2.0.0
+
+- **[Hand gestures](#hand-gestures)** let you pause, change speed, step through lines and reposition the prompter using your webcam.
+- **[Assistant](#assistant-experimental)** can draft and format scripts or adjust the prompter using a local Ollama model. This feature is experimental.
+- **[Pictures and GIFs](#script-formatting)** scroll with your script. You can adjust their size, position and transparency directly in the prompter.
+- **[Recording Protection](#recording-protection)** now has a switch beside the playback controls and warns you if you start with protection off.
 
 ## What it does
 
-**Light and dark themes.** Version 1.7.0 puts the script library on the left, the editor in the middle and playback controls on the right. Use the theme button at the bottom of the sidebar to switch between light and dark mode. The app remembers your choice and updates the Windows title bar.
-
-The prompter has its own theme button. It switches the text, background, cue, highlight, guide and outline colours together. New scripts use DM Sans by default on a fresh install. To see your slides through the prompter, lower **Settings > Colours > Background Opacity**.
-
-![The main window in dark mode](docs/v1.7.0/main-dark.png)
-
-**Hidden from recordings.** The prompter uses a Windows feature (`WDA_EXCLUDEFROMCAPTURE`) that removes a window from every software capture: Panopto, OBS, Teams, Zoom, Snipping Tool and screen sharing all see whatever is behind it. You still see it on your monitor. The **Recording Protection** indicator in Present turns green when both windows confirm protection. If it shows **Error**, check your capture settings before presenting. Tested with Panopto, Zoom, Microsoft Teams and OBS Studio.
-
-**Screenshots on request.** Because the hiding covers screenshots too, v1.5.1 adds an **Allow Screenshots** switch under **Settings > Window**. While it's on, the prompter and the main window show up in Print Screen and Snipping Tool (and in recordings, so turn it off before you record). **Ctrl+Alt+S** flips it from any app.
-
-**Off the taskbar too.** A full-screen recording also captures your taskbar, so by default the app keeps no taskbar button there. Open it from the ghost in the tray, near the clock, or with **Ctrl+Alt+O**. Minimising the main window sends it to the tray. You can turn this off under **Settings > Window**.
-
-**Three ways to scroll.**
+### Three ways to scroll
 
 | Mode | What happens |
 |---|---|
@@ -57,13 +50,28 @@ The prompter has its own theme button. It switches the text, background, cue, hi
 
 Speech recognition runs on your PC with [Vosk](https://alphacephei.com/vosk/). Nothing you say leaves your computer.
 
-**Make the text readable your way.** Font, size, weight, line spacing, paragraph spacing, letter and word spacing, margins, alignment, all capitals, colours, background see-through level, a reading guide (arrows, line or band) at the height you choose, dimming of text you've already read, and mirroring for teleprompter glass.
+### Floating prompter
 
-**Control it from any app.** Global hotkeys work while Panopto has focus. The prompter can also let clicks pass through to the app underneath.
+Hover over the prompter to reveal the toolbar. You can pause, change speed or switch scrolling modes. Use **Previous** and **Next** to move one line at a time. **Controls** shows or hides the main window, and **Click Through** lets you interact with your slides underneath.
 
-**Scripts.** A saved library with search, simple formatting, cue notes for yourself, and import from `.txt`, `.md`, `.docx` and `.rtf` (drag and drop works too).
+<p align="center">
+  <img src="docs/v2.0.0/overlay-light.png" width="49%" alt="Light prompter with playback controls and a blue reading guide" />
+  <img src="docs/v2.0.0/overlay-dark.png" width="49%" alt="Dark prompter with a cue, elapsed time and progress bar" />
+</p>
 
-![The dark prompter with blue cues and reading guide arrows](docs/v1.7.0/overlay-dark.png)
+The prompter and main window have separate light and dark themes. Use the theme button on the toolbar for the prompter and the one at the bottom of the sidebar for the editor. To see more of your slides through the script, lower **Settings > Colours > Background Opacity**.
+
+Adjust the font, spacing, margins and alignment, dim lines you've read or mirror the text for teleprompter glass. Choose arrows, a line or a band for the reading guide and set its height to keep your eyes near the camera.
+
+### Recording protection
+
+Turn on **Recording Protection** in the main window to hide both windows from supported capture tools. The indicator turns green when Windows confirms protection for both. If it says **Error**, check your capture settings and make a test recording before presenting.
+
+If you press **Start Prompting** without confirmed protection, choose **Turn On And Start** to enable it first. Turning protection off during playback pauses the script and asks whether to resume.
+
+To take a screenshot, toggle **Settings > Window > Allow Screenshots** or press **Ctrl+Alt+S**. This also makes both windows visible to recordings and screen sharing. Turning **Recording Protection** back on disables **Allow Screenshots**.
+
+Both windows stay off the taskbar by default. Minimising sends the main window to the tray. Reopen it from the ghost icon near the clock or press **Ctrl+Alt+O**. You can change taskbar visibility under **Settings > Window**.
 
 ## Install
 
@@ -76,12 +84,12 @@ If you installed one of the early test builds from before the first public relea
 
 ## Using it
 
-The prompter doesn't open by itself: press **Show Prompter** or **Start Prompting**. The first time it opens, three short tips appear one after another, each pointing at what it's about: the dotted handle for moving it, the **Click Through** switch, and the blue reading guide. The last two have a **Settings** button that opens their options in the main window. Press **Got It** to move on.
+1. Write or paste your script, or import a `.txt`, `.md`, `.docx` or `.rtf` file. You can also drag it into the editor.
+2. Pick a scrolling mode and select **Show Prompter** to position the window before you start.
+3. Drag the dotted handle on the toolbar to move the prompter under your webcam. Resize it from any edge.
+4. Check that **Recording Protection** is on, then press **Start Prompting** or **Ctrl+Alt+Space** from any app.
 
-1. Write or paste your script, or import a file.
-2. Pick how it should scroll.
-3. Press **Start Prompting**, or **Ctrl + Alt + Space** from any app.
-4. Drag the prompter under your webcam by the dotted handle on the toolbar that appears when you hover over it. Resize it from any edge.
+The first time you open the prompter, three tips introduce the drag handle, **Click Through** and the reading guide. Press **Got It** to move through the tips.
 
 ### Hotkeys
 
@@ -95,6 +103,7 @@ The prompter doesn't open by itself: press **Show Prompter** or **Start Promptin
 | Click-through on / off | Ctrl+Alt+K |
 | Show / hide the prompter | Ctrl+Alt+P |
 | Show / hide the main window | Ctrl+Alt+O |
+| Toggle Allow Screenshots | Ctrl+Alt+S |
 
 Change them under **Settings > Hotkeys**. If another app already uses one, the main window tells you and offers to change it.
 
@@ -108,16 +117,11 @@ When the prompter has focus: Space plays and pauses, Up and Down change the spee
 
 ### Script formatting
 
-Press the eye icon at the bottom right of the editor to preview the script with its formatting applied. Press the pencil icon, or double-click the preview, to go back to the text.
-
-<p align="center">
-  <img src="docs/v1.7.0/editor-light.png" width="49%" alt="The editor showing the script with its formatting marks, such as **bold** and [cue] notes" />
-  <img src="docs/v1.7.0/main-light.png" width="49%" alt="The same script in the formatted preview" />
-</p>
+Select text and use the toolbar, or type the marks below. Press **Preview** to see the formatted script. Press the pencil icon or double-click the preview to return to editing.
 
 ```
 **bold**   *italic*   __underline__   ==highlight==
-[note to yourself]     shown in gold, skipped by voice tracking
+[note to yourself]     shown in the cue colour, skipped by voice tracking
 {red}coloured words{/} any colour name or #hex
 blank line             new paragraph
 \*  \_  \=  \[  \{     the character itself, not a mark
@@ -125,9 +129,46 @@ blank line             new paragraph
 
 Marks pair up within a paragraph. A mark with no partner, like the star in `5 * 3`, shows as typed. Extra marks show as text, so `****Bold****` is **\*\*Bold\*\*** in bold.
 
+**Pictures and GIFs.** Put the cursor where you want a visual cue, then select **Picture**, paste an image or drop one into the editor. PNG, JPEG, GIF and WebP files are supported. Each picture gets its own line. In the prompter, hover over the picture and select the pencil to change its size, alignment or transparency.
+
+**Saving and backups.** The app saves scripts automatically. Search the library in the sidebar, export the current script as a `.txt` file or select **Back Up All Scripts** beside **Import** to download a ZIP with one text file per script and a separate folder for pictures.
+
+### Assistant (experimental)
+
+Open **Assistant** in the sidebar to draft a script, edit a passage or change prompter settings without leaving the editor.
+
+1. Follow the setup panel to install and start [Ollama](https://ollama.com/download/windows) on your PC.
+2. If you need a model, run `ollama pull gemma4:e4b` in PowerShell or Command Prompt. You can also choose a model you've already downloaded.
+3. Once the panel says **Ready**, try “Add a [PAUSE] cue after the first paragraph” or “Make the text bigger and switch to dark mode”.
+
+Review the changes in the editor. **Undo These Changes** restores the state before the latest edit. The Assistant asks for confirmation before replacing a whole script or deleting one.
+
+![The Assistant creating a script and asking which text to make bold beside the dark editor](docs/v2.0.0/assistant.png)
+
 ### Other languages
 
 The built-in speech model is English. For another language, or better accuracy, download a model from the [Vosk model list](https://alphacephei.com/vosk/models), unzip it, and paste the folder path under **Settings > Voice > Speech Model Folder**.
+
+## Hand gestures
+
+Open **Settings > Remote**, turn on **Control The Prompter With Hand Gestures** and choose your camera. Turn on **Show What The Camera Sees** if you want to check which gesture the app recognises. Select **Save**, then **Show Prompter**.
+
+<p align="center">
+  <img src="docs/v2.0.0/remote.png" width="400" alt="Remote settings with phone pairing, camera preview, camera selection and pinch controls" />
+</p>
+
+Hold a gesture in view of the webcam for about half a second.
+
+| Gesture | Action |
+|---|---|
+| Open palm | Play or pause |
+| Thumb up or down | Speed up or slow down. Hold to keep adjusting. |
+| Point up with one finger | Go back one line |
+| Make a peace sign | Go forward one line |
+| Pinch thumb and index finger on one hand, hold, then move | Move the prompter. Release to leave it in place. |
+| Pinch with both hands, then move them apart or together | Enlarge or shrink the prompter |
+
+You can turn off either pinch gesture separately. The camera runs only while the prompter is visible. If your recording app is already using the webcam, choose another camera or enable camera sharing in Windows if available.
 
 ## Phone remote
 
@@ -153,13 +194,15 @@ Ghost In The Script is not related to **GhostPrompter**, a separate, paid telepr
 ## Limits
 
 - It can't hide from a camera or phone pointed at your screen, or from a hardware capture card.
-- The windows are also hidden from your own screenshots unless you turn on **Allow screenshots** (**Ctrl+Alt+S**). Windows can't allow screenshots without also allowing recordings.
+- Recording Protection also hides the windows from your own screenshots. Allowing screenshots makes both windows visible to recordings.
 - The tray icon near the clock is part of the screen, so a full-screen recording can show it. Windows 11 usually tucks new tray icons into the hidden icons menu (the ^ arrow), and you can keep it there under **Settings > Personalization > Taskbar > Other system tray icons**.
 - Windows only.
 
 ## Your data
 
-Scripts and settings are saved on your PC in `%APPDATA%\app.ghostprompter.desktop\data.json`. The app doesn't connect to the internet. The only exception is the **Star On GitHub** button, which opens this page in your browser. Phone Remote, while it's on, only talks to phones on your local network.
+Scripts and settings are saved on your PC in `%APPDATA%\app.ghostprompter.desktop\data.json`. Pictures and GIFs live in the `images` folder alongside it.
+
+Speech and hand gestures are processed on your PC. The app doesn't save or send webcam video. The optional Assistant sends requests and script context to Ollama on this PC. Downloading Ollama and its models requires internet access. Ghost Remote communicates over your local network.
 
 ## Build it yourself
 
@@ -177,19 +220,20 @@ To check the interface in a normal browser without the Rust side, run `npm run d
 
 | Folder | What's inside |
 |---|---|
-| `src/controls/` | Main window: start screen, scripts, editor, Present panel, settings |
-| `src/prompter/` | The overlay window |
+| `src/controls/` | Main window, scripts, editor, Assistant, playback controls and settings |
+| `src/prompter/` | Floating prompter and hand gestures |
 | `src/shared/` | Script formatting, voice matching (`align.ts`), settings |
-| `src-tauri/src/` | Rust: capture hiding, global hotkeys, microphone and speech recognition |
-| `scripts/` | Downloads the speech files |
+| `src-tauri/src/` | Rust code for recording protection, hotkeys, speech, storage, Ghost Remote and Ollama |
+| `scripts/` | Fetches speech and gesture files |
 | `dev/` | Browser preview pages for development |
 
-The [1.7.0 screenshots](docs/v1.7.0/) show the current desktop interface. [DESIGN.md](DESIGN.md) describes the earlier 1.5.0 design.
+The [2.0.0 screenshots](docs/v2.0.0/) show the current desktop interface. [DESIGN.md](DESIGN.md) describes the earlier 1.5.0 design.
 
 ## Built with
 
 - [Tauri 2](https://tauri.app) (MIT / Apache-2.0)
 - [Vosk](https://github.com/alphacep/vosk-api) speech recognition and its small English model (Apache-2.0)
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) for hand gesture recognition
 - [DM Sans](https://fonts.google.com/specimen/DM+Sans) via Fontsource and Expo Google Fonts (SIL Open Font License 1.1)
 - [JSZip](https://stuk.github.io/jszip/) for reading Word files (MIT)
 
