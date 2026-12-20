@@ -387,10 +387,12 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
 }
 [data-theme="dark"] .assistant { box-shadow: -12px 0 32px rgb(0 0 0 / 55%); }
 .assistant[hidden] { display: none; }
-.as-head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 12px; }
-.as-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
+.as-head { display: flex; align-items: center; gap: 10px; padding: 20px 16px 12px 20px; }
+/* Title, tag and status always stay on one line, whatever the status says. */
+.as-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; white-space: nowrap; min-width: 0; }
+.as-head .close-x { width: 36px; flex: none; }
 .as-head h2 svg { width: 22px; height: 22px; color: var(--blue); }
-.as-head .pill { --pill-width: auto; padding: 0 12px; margin-left: auto; }
+.as-head .pill { --pill-width: auto; padding: 0 10px; margin-left: auto; flex: none; }
 .as-model { display: flex; align-items: center; gap: 12px; padding: 0 20px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
 .as-model select { flex: 1; min-width: 0; }
 .as-model select:focus, .as-model select:focus-visible { outline: none; }
@@ -463,7 +465,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; margin-top: -6px; 
   line-height: 15px; pointer-events: none;
   box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
-.as-tag { background: #c8960c; color: #101a32; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; }
+.as-tag { flex: none; background: #c8960c; color: #101a32; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 5px; white-space: nowrap; }
 
 /* Sidebar foot: the upright theme switch beside "Made By", at the very bottom. Version sits by the name. */
 .brand .name { white-space: nowrap; }
