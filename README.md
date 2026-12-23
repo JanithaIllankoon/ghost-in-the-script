@@ -27,6 +27,10 @@
 </p>
 
 <p align="center">
+  Want this with your own branding? <a href="https://services.janithaillankoon.dev/packages/">See packages and prices</a>.
+</p>
+
+<p align="center">
   ✅ Tested and verified working with <b>Panopto</b>, <b>Zoom</b>, <b>Microsoft Teams</b> and <b>OBS Studio</b>.
 </p>
 
